@@ -21,7 +21,7 @@ Details further below...
 # What is IPP?
 
 IPP is the *Internet Printing Protocol*, implemented by CUPS, running on macOS and most Linux system for printing.
-IPP is specified and standardized by the [ISTO PWG](http://www.pwg.org/) (Printer Working Group).
+IPP is specified and standardized by the [ISTO PWG](http://www.pwg.org/) (IEEE Industry Standards and Technology Organization / Printer Working Group).
 
 The newest incarnation of IPP, called *"[IPP Everywhere](http://www.pwg.org/ipp/everywhere.html)"*, is designed to bring *"driverless"* printing to the world, across all major operating system platforms.
 
@@ -61,14 +61,16 @@ The current version is not yet the final release, but identifies as Beta 1 (*"v1
 
 # What is an AppImage?
 
-AppImages are a way to package applications in a very elegant and efficient way to make them run across a large range of Linux distributions.
+AppImages are a way to package applications in a very elegant and efficient way into a single directly runnable file.
+This makes them capable to run across a large range of Linux distributions without change.
 They sport the following features:
 
 + They follow the paradigm *"One App == One File"* which makes handling them super-easy.
 + No need to install ANY framework or install a new "package manager" prior to use them.
 + No need for root privileges.
 + No need to "install" an AppImage. Simply run it. *(Just make it executable first.)*
-+ Runs from any location (including USB thumb drives or Windows/SMB/Samba network shares).
++ Run from any location (including USB thumb drives or Windows/SMB/Samba network shares).
++ Do not interfere and mess with the system libraries under the control of the native package management software.
 + Can auto-update to newer version via "binary delta" downloads to save bandwidth and time.
     (Requires the AppImage packager to have correctly followed a few rules.)
 + Can run multiple versions of the same software side by side.
