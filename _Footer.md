@@ -1,0 +1,1 @@
+IPP Sample Software implements the IPP Everywhere standard for "driverless" printing.
