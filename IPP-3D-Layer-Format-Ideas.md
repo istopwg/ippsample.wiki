@@ -15,6 +15,6 @@ This page explores ideas for a standard 3D layer format for printing.  Requireme
 Probably the simplest solution is to define a portable subset of [G-code](http://reprap.org/wiki/G-code) without the machine control or remote storage commands.  IPP Job Template attributes would provide the head temperatures, build platform temperature, and other device settings, and the printer would do its job startup process.  This is similar to how many printers work when printing from SD cards.
 
 
-# Idea 2: Define a New Format Optimized for Size/Speed
+# Idea 2: Define a Safe Subset of a G-code Binary Format Optimized for Size/Speed
 
-Makerbot has their binary version of G-code - [S3G](https://github.com/makerbot/s3g/blob/master/doc/s3gProtocol.md), [Packed Binary G-Code](http://reprap.org/wiki/Packed_Binary_GCode) is another alternative.
+Makerbot has their binary version of G-code - [S3G](https://github.com/makerbot/s3g/blob/master/doc/s3gProtocol.md), [Packed Binary G-Code](http://reprap.org/wiki/Packed_Binary_GCode) is another alternative but doesn't seem to have a lot of adoption.
