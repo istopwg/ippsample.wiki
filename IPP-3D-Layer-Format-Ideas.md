@@ -43,4 +43,8 @@ Makerbot has their binary version of G-code - [S3G](https://github.com/makerbot/
 
 Conceptually the same subset from [idea 1](#idea-1-define-a-safe-subset-of-g-code) can be used, just with the corresponding binary encoding.  However, when comparing the sizes of G-code to these binary encodings it is not a huge win.  Utilizing gzip compression (as provided by IPP) provides a much better reduction in file size, and gzip is well within the capabilities of a network-capable printer controller.
 
-> TODO: include numbers for a variety of test files
+| File                         | G-Code Size | gzip G-Code | P-B G-Code  | S3G         |
+| ---------------------------- | ----------+ | ----------+ | ----------+ | ----------+ |
+| Cassini.gcode                |    22692469 |     7108289 |         ??? |         ??? |
+| IPP3D-keychain.gcode         |      845588 |      207636 |         ??? |         ??? |
+| Lego_Railroad_Crossing.gcode |     6164340 |     1568242 |         ??? |         ??? |
