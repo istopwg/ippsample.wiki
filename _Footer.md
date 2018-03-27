@@ -1,1 +1,1 @@
-IPP Sample Software implements the IPP Everywhere standard for "driverless" printing.
+The IPP Sample Software implements IPP Everywhere™, IPP 3D, and many other IPP standards and extensions.
