@@ -54,3 +54,7 @@ Conceptually the same subset from [idea 1](#idea-1-define-a-safe-subset-of-g-cod
 | Cassini.gcode                |    22692469 |     7108289 |    18370093 |         ??? |
 | IPP3D-keychain.gcode         |      845588 |      207636 |      684523 |         ??? |
 | Lego_Railroad_Crossing.gcode |     6164340 |     1568242 |     4990180 |         ??? |
+
+# Idea 3: Define Alternate Encoding Supporting Only Safe G-Code
+
+This is conceptually similar to [Idea 1] (#idea-1-define-a-safe-subset-of-g-code) and [Idea 2](#idea-2-define-a-safe-subset-of-a-g-code-binary-format-optimized-for-sizespeed) but defines a new encoding that ONLY supports the safe set of G-Code operations. This would hopefully allow a trivial mapping to the G-Code equivalents, while sanitizing away the unsafe G-Code codes. This would require new code to be added to the printer, but might better protect against unsafe code problems. The encoding could be optimized for size / processing speed (CBOR?).
