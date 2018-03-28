@@ -2,12 +2,18 @@ The [IPP 3D specification](https://ftp.pwg.org/pub/pwg/candidates/cs-ipp3d10-201
 
 The [IPP Shared Infrastructure Extensions](https://ftp.pwg.org/pub/pwg/candidates/cs-ippinfra10-20150619-5100.18.pdf) offer a potential solution where the slicing happens on a separate server and the printer fetches the sliced data at time of printing.  However, there is no standard slice format aside from the defacto-standard G-code which is really a machine control format.
 
-This page explores ideas for a standard 3D layer format for printing.  Requirements are:
+This page explores ideas for a standard 3D layer format for printing.
 
+Requirements:
 - Multiple extruder support
 - Mixing/color support
 - Basic move/extrude with flow volume control
 - No machine control or remote storage control (dangerous/non-portable parts of G-code)
+
+Recommendations:
+- Minimized mapping complexity from new 3D layer format to existing supported technologies (e.g. G-code)
+- Streamable
+- Minimized computational complexity
 
 
 # Idea 1: Define a Safe Subset of G-code
