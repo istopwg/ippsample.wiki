@@ -11,9 +11,10 @@ Requirements:
 - No machine control or remote storage control (dangerous/non-portable parts of G-code)
 
 Recommendations:
-- Minimized mapping complexity from new 3D layer format to existing supported technologies (e.g. G-code)
+- Minimal mapping complexity from new 3D layer format to existing supported technologies (e.g. G-code)
 - Streamable
-- Minimized computational complexity
+-- Is this really needed? I/O speed is usually not the bottleneck...
+- Minimal computational complexity
 
 
 # Idea 1: Define a Safe Subset of G-code
