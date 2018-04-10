@@ -13,7 +13,8 @@ Requirements:
 Recommendations:
 - Minimal mapping complexity from new 3D layer format to existing supported technologies (e.g. G-code)
 - Streamable
--- Is this really needed? I/O speed is usually not the bottleneck...
+  - Is this really needed? I/O speed is usually not the bottleneck...
+  - But IPP has built-in transport compression, which may provide good enough compression and still support streaming, which could be useful
 - Minimal computational complexity
 
 
