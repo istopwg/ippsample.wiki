@@ -28,9 +28,10 @@ The newest incarnation of IPP, called *"[IPP Everywhere](http://www.pwg.org/ipp/
 How can *driverless* printing possibly work?
 Simple:
 
-1. There are no longer any "proprietary" printer languages exclusive for a printer.
-IPP-enabled printers MUST support PDF as a print job submission format.
-(Additionally, there's also "PWG Raster"...)
+1. There are no longer any "proprietary" printer languages exclusive for a printer. IPP-enabled printers...
+
+    *  ...MUST support PWG Raster and JPEG as print job spooling formats and
+    *  ...MUST support PDF as a print job spooling format when the printer uses IPP/2.1 and IPP/2.2. (PDF support is optional for a printer using IPP/2.0).
    
 1. IPP-enabled printers are able to respond to queries investigating about their capabilities.
 (*"Can you print duplex?
@@ -88,9 +89,11 @@ You can read more about AppImages here:
 
 You can re-duplicate what I demo-ed in above ASCIIcast by downloading my latest AppImage (only available for 64bit Linux systems) of the IPP Sample Software:
 
-     wget -c https://github.com/KurtPfeifle/ippsample/releases/download/continuous/ippsample-xperimental-x86_64.AppImage
+     wget -c https://github.com/KurtPfeifle/ippsample/releases/download/continuous/ippsample-x86_64.AppImage
 
-(Or just click this link to download it with the help of your browser: https://github.com/KurtPfeifle/ippsample/releases/download/continuous/ippsample-xperimental-x86_64.AppImage )
+Alternatively, point your browser to [github.com/KurtPfeifle/ippsample/releases](https://github.com/KurtPfeifle/ippsample/releases), scroll to *'Continuos build -> Assets'* and select the *\*.AppImage* file to download
+
+(Or just click this *direct* link to download it with the help of your browser: https://github.com/KurtPfeifle/ippsample/releases/download/continuous/ippsample-x86_64.AppImage )
 
 If you are familiar with AppImages already -- this one pushes the envelope and is a bit "unusual":
 
