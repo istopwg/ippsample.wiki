@@ -28,3 +28,9 @@ The following TXT record keys are proposed:
 - "UUID" to provide the UUID from the "system-uuid" System Status attribute
 
 The remaining TXT record keys used for IPP Everywhere, IPP FaxOut, and IPP Scan are not useful or necessary.
+
+
+New Attribute(s)
+----------------
+
+To mirror the "printer-dns-sd-name (name(63))" Printer Description attribute, we should define a new "system-dns-sd-name (name(63))" System Description attribute to configure/report the DNS-SD service name.
