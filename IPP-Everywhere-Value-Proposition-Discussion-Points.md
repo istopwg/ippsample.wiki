@@ -13,10 +13,9 @@ While AirPrint and Mopria are based on IPP, DNS-SD, and mDNS, the specifications
 Why Should I Do IPP Everywhere Self-Certification?
 --------------------------------------------------
 
-- IPP Everywhere is supported by CUPS which addresses Google's ChromeOS and all Linux distributions
+- Google's ChromeOS and all Linux distributions use CUPS, and CUPS uses IPP Everywhere
 - IPP Everywhere is (obviously) based on IPP, and tests overall conformance to IPP/2.0 which is the basis of both AirPrint and Mopria
 - The IPP Everywhere Printer Self-Certification Tools are free and easy to use
-- The IPP Everywhere Printer Self-Certification Tools exercise more of IPP, which is shown to improve the quality of implementation
-- IPP Everywhere is being adopted as a replacement for previous vendor solutions such as Google Cloud Print?
-- IPP Everywhere is a convenient and open standard to use for new platforms/environments, so conforming to IPP Everywhere ensures that existing products will be compatible with new clients
-
+- The IPP Everywhere Printer Self-Certification Tools exercise more of IPP, which is shown to improve the quality of implementation, improve customer satisfaction, and lower support costs
+- IPP Everywhere can be adopted as a replacement for previous vendor solutions such as Google Cloud Print
+- IPP Everywhere is a convenient, full-featured, and easy to use open standard that accelerates development and support of new client devices, so IPP Everywhere conformance allows existing printer products to be compatible with new clients using IPP Everywhere
