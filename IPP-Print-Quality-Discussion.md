@@ -71,9 +71,15 @@ Member attributes:
 
 - "quality-percent" (integer(0:100)): RECOMMENDED relative quality level to support slider-style print quality selection. 'draft' = 25, 'normal' = 50, 'high' = 75.
 
+- "quality-colorants" (type2 keyword): Colorants used for printing - 'all', 'black', 'cmy', 'cmyk'?
+
+- "quality-color-accuracy" (type2 keyword): 'best', 'fast', 'normal'?
+
 - "quality-resolution" (resolution): Minimum resolution required (2D only).
 
-- "quality-accuracy" (collection): Minimum accuracy required in nanometers (3D only).
+- "quality-image-sampling" (type2 keyword): 'auto', 'best', 'nearest-neighbor', 'bilinear', 'bicubic', etc.
+
+- "quality-dimensional-accuracy" (collection): Minimum accuracy required in nanometers (3D only).
 
 - "quality-strength" (integer(0:MAX)): Tensile strength in kilopascals (kPA) (3D only).
 
