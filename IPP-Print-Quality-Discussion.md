@@ -84,3 +84,7 @@ Member attributes:
 - "quality-strength" (integer(0:MAX)): Tensile strength in kilopascals (kPA) (3D only).
 
 - Other member attributes?
+
+### Comments / Feedback
+
+1. [Smith @ HP] This could provide an alternative for both "print-quality" and "print-quality-attributes-supported"
