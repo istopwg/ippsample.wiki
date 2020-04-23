@@ -25,7 +25,7 @@ The following options have been proposed:
 
 - [Extend the "print-quality" enums](#print-quality-enum-proposal) to allow for vendor quality levels below and above the basic three values, along with custom values that may not fall on the same spectrum of print quality choices.
 
-> Issues identified: The proposed value ranges make it difficult for Clients to present understandable UI - the current values allow for a quality slider (draft to best/high) but there is no such relationship for the custom values.
+> Issues identified: The proposed value ranges make it difficult for Clients to present understandable UI - the current values allow for a quality slider (draft to best/high) but there is no such relationship for some of the custom values.
 
 - Add a new "print-quality-hints-supported" (1setOf keyword) attribute that lists Job Template attributes that contribute to the print quality.  Some specific guidance and restrictions were placed on the attributes that were allowed. Clients could then group print quality attributes together, including vendor extension attributes, so that the User knows which attributes (options) will affect the output quality.
 
@@ -33,7 +33,7 @@ The following options have been proposed:
 
 - Add a new "print-quality-percent" (integer(0:100)) attribute that has a clear mapping to/from the existing "print-quality" enum.
 
-> Issues identified: While this supports values below and above the current 'draft' and 'high' quality values, it does not address vendor/printer-specific quality modes that exist outside a simple spectrum.
+> Issues identified: While this supports values below and above the current 'draft' and 'high' quality values, it does not address vendor/printer-specific quality modes that exist outside a simple spectrum or allow those values to be labeled using a vendor-provided non-numerical localized string.
 
 - Add a new "print-quality-col" (collection) attribute that allows for any attribute contributing to the print quality to be specified. [See below](#print-quality-col-proposal) for the complete proposal.
 
