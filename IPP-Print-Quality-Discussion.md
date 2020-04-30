@@ -87,4 +87,7 @@ Member attributes:
 
 ### Comments / Feedback
 
-1. [Smith @ HP] This could provide an alternative for both "print-quality" and "print-quality-attributes-supported"
+1. [Smith @ HP] This could provide an alternative for extending the "print-quality" attribute *and* also provide a container to replace the proposed "print-quality-hints-supported" attribute as well.
+2. [Smith @ HP] We should consider the factors that contribute to users and operators offering different print quality levels.
+   * Operators might be wanting to expose only certain quality levels to some users as a way to impose limits on the supplies those users can consume.
+   * Users might be considering the "speed vs. quality" trade-off when choosing different print quality levels, if there are significant speed differences at different quality levels (resolution, half toning, etc.)
