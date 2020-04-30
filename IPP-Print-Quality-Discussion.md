@@ -83,7 +83,7 @@ Member attributes:
 
 - "quality-strength" (integer(0:MAX)): Tensile strength in kilopascals (kPA) (3D only).
 
-- Other member attributes?
+- Other member attributes? [Smith @ HP] - vendor extensions? or an attribute listing keywords that are attribute names of vendor-unique print quality related attributes, analogous to "print-quality-hints-supported"?
 
 ### Comments / Feedback
 
@@ -91,3 +91,4 @@ Member attributes:
 2. [Smith @ HP] We should consider the factors that contribute to users and operators offering different print quality levels.
    * Operators might be wanting to expose only certain quality levels to some users as a way to impose limits on the supplies those users can consume.
    * Users might be considering the "speed vs. quality" trade-off when choosing different print quality levels, if there are significant speed differences at different quality levels (resolution, half toning, etc.)
+3. [Smith @ HP] Could design this to operate as a sort of quality-specific "preset", but the intention would be that it would be presented to the user as a print job choice, which is presented differently from the more general "preset" feature. An "expansion triangle" could expose the members individually. A sophisticated Client might provide a way to save modified value sets as a site-unique "print quality level".
