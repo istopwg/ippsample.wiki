@@ -18,47 +18,21 @@ Some PWG members have asked for greater control/flexibility in order to provide 
 - Print Quality Hints to Influence Printer Color Processing (how to find/group color/quality options)
 
 
-IPP Workgroup Discussion
-------------------------
+IPP Workgroup Consensus
+-----------------------
 
-Keep:
+Attributes:
 
-- quality-template (type2 keyword | name(MAX))
-- quality-percent (integer(-1:100)) with -1 meaning "not in a
-continuous range"
-- For IPP 3D: "quality-dimensional-accuracy" and "quality-strength"
-- print-quality-col-database (1setOf collection): List of standard "print-
-quality-col" templates
-- print-quality-col-supported (1setOf keyword): List of supported
-member attributes
-- quality-template-supported (1setOf (type2 keyword | name(MAX)):
-List of supported template names
-- quality-percent-supported (integer(1:100)): Number of supported
-quality-percent values (granularity)
-- quality-percent is most useful for ordering templates from a given
-printer, not useful between printers
-- Client/User needs some point of reference - why to choose
-one quality over another?
-- Vendor terminology can be confusing - what does "Economode"
-mean, for example
-  - Tooltip/help extensions in strings files helps for this
-- Do we want a quality priority?
-  - Speed
-    - print-speed for label printers, could be used for others
-  - Resources (ink/toner/etc.)
-    - print-color-mode
-  - Quality/resolution/shading/color reproduction
-    - print-content-optimize can help for
-- Smith: print-quality-hints-supported was a way to report all
-attributes (including vendor extensions) related to print quality
-- Next steps:
-  - Remove print-quality enum extensions
-  - Add RECOMMENDED print-quality-col with only quality-
-template and quality-percent (0-100)
-  - Leave -1 (out of range) off to the side and decide if it
-is needed later
-  - Add print-quality-col-database/-supported, quality-template-
-supported, quality-percent-supported as above
+- "print-quality-col (collection)" Job Template attribute:
+  - "quality-template (type2 keyword | name(MAX))" with pre-defined values 'draft', 'normal', and 'high'
+  - "quality-percent (integer(0:100))" with draft, normal, and high defined as 25, 50, and 75, respectively
+  - Vendor extension member attributes explicitly allowed
+- "print-quality-col-database (1setOf collection)" Printer Description attribute provides a list of standard "print-quality-col" templates
+- "print-quality-col-supported (1setOf keyword)" Printer Description attribute provides a list of supported member attributes
+- "quality-template-supported (1setOf (type2 keyword | name(MAX))" Printer Description attribute provides a list of supported "quality-template" values
+- "quality-percent-supported (integer(1:100))" Printer Description attribute provides the number of supported
+"quality-percent" values (granularity)
+- "print-quality-attributes-supported (1setOf keyword)" Printer Description attribute provides a list of Job Template attributes that contribute to print quality.
 
 
 Proposals
