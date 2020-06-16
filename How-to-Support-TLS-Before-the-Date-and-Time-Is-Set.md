@@ -16,6 +16,11 @@ Best Practice for this class of printer is:
 1. Try to obtain the current date and time from an NTP server, either as provided in DHCP option 42 or using a well-known NTP service such as Google Public NTP ("time.google.com").
 2. If NTP is unavailable, use the value from the first Client's Date: header. This necessarily means that the Printer MUST NOT advertise TLS support unless it has a certificate or its date and time has been set.
 
+> Notes (based on follow-up questions):
+>
+> - Most Printers automatically generate a self-signed certificate either when the Printer first boots and has date and time information or opportunistically when a Client first requests a secure connection. Thus, a Printer that has the current date and time but no certificate can still advertise TLS support because it can generate a self-signed certificate on demand.
+> - A Printer that has TLS certificate (perhaps from a previous power cycle) but does not yet have the current date and time can advertise TLS support because the date and time is not needed for the TLS negotiation itself, just to determine whether a certificate is still valid (i.e. expired or not). If expired, the Printer will eventually generate a new certificate once it is able to obtain the current date and time through one of the methods listed above.
+
 
 Common Solutions
 ----------------
