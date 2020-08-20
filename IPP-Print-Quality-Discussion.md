@@ -47,15 +47,13 @@ This member provides a unique name for the "print-quality-col" collection.
 This member provides a unique number indicating the relative order of this collection in the set of collections provided by "print-quality-col-database". (Or should "print-quality-col-database" just be required to contain an ordered set of collections?)
 
 ### print-quality-col-supported (1setOf keyword)
-This provides a list of supported member attributes of "print-quality-col" collections.
-
-### print-quality-attributes-supported (1setOf keyword)
-This provides a list of other supported Job Template attributes that are included in each collection as members. Examples of possibly relevant attributes:
+This provides a list of supported that are Job Template attributes that are member attributes of "print-quality-col" collections  . Examples of possibly relevant attributes:
 
 - printer-resolution
 - print-color-mode
 - print-content-optimize
 - print-rendering-intent
+- SMIxxxx-
 
 
 Earlier Discussion
