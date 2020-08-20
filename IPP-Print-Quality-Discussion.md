@@ -53,7 +53,7 @@ This provides a list of supported that are Job Template attributes that are memb
 - print-color-mode
 - print-content-optimize
 - print-rendering-intent
-- SMIxxxx-
+- SMIxxxx- (limit allowable syntaxes to those that are in "print-quality-hints-supported")
 
 
 Earlier Discussion
