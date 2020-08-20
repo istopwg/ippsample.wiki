@@ -1,5 +1,4 @@
-Overview
---------
+# Overview
 
 Traditional IPP uses the following attributes to describe the desired print quality:
 
@@ -17,26 +16,52 @@ Some PWG members have asked for greater control/flexibility in order to provide 
 - Administrator-Deployed Color Transformation Preference ("Blueprint Output Mode")
 - Print Quality Hints to Influence Printer Color Processing (how to find/group color/quality options)
 
+# IPP Workgroup Consensus
 
-IPP Workgroup Consensus
------------------------
+The most recent thinking is to adopt the proposal to replace or augment "print-quality" [STD92] with a new "print-quality-col" similar to the "media" / "media-col" or "finishings" / "finishings-col" design pattern.
 
-Attributes:
+## Job Template Attributes
 
-- "print-quality-col (collection)" Job Template attribute:
-  - "quality-template (type2 keyword | name(MAX))" with pre-defined values 'draft', 'normal', and 'high'
-  - "quality-percent (integer(0:100))" with draft, normal, and high defined as 25, 50, and 75, respectively
-  - Vendor extension member attributes explicitly allowed
-- "print-quality-col-database (1setOf collection)" Printer Description attribute provides a list of standard "print-quality-col" templates
-- "print-quality-col-supported (1setOf keyword)" Printer Description attribute provides a list of supported member attributes
-- "quality-template-supported (1setOf (type2 keyword | name(MAX))" Printer Description attribute provides a list of supported "quality-template" values
-- "quality-percent-supported (integer(1:100))" Printer Description attribute provides the number of supported
-"quality-percent" values (granularity)
-- "print-quality-attributes-supported (1setOf keyword)" Printer Description attribute provides a list of Job Template attributes that contribute to print quality.
+### print-quality-col (collection)
+A collection that supplies the requested print quality level.
+
+#### print-quality-template (type2 keyword | name(MAX))
+The name of the requested print quality level.
+
+#### smixxx-yyy (syntax)
+Vendor extension member attribute named in the "print-quality-attributes-supported" Printer Description attribute.
+
+```
+Should this (or any other member) be allowed in the Job Template attribute collection? For what purpose?
+```
+
+## Printer Description Attributes
+
+### print-quality-col-database (1setOf collection)
+Printer Description attribute that provides a list of Printer's supported "print-quality-col" collections. Each collection includes a number of members describing the particular print quality level. Each collection MUST include "print-quality-template" and "print-quality-percent". A collection MUST be provided for each enum value listed in the Printer's "print-quality-supported" Printer Description attribute [STD92].
+
+#### print-quality-template (type2 keyword | name(MAX))
+This member provides a unique name for the "print-quality-col" collection.
+
+#### print-quality-percent (integer(0:100))
+This member provides a unique number indicating the relative order of this collection in the set of collections provided by "print-quality-col-database". (Or should "print-quality-col-database just be required to contain an ordered set of collections?)
+
+#### print-quality-col-supported (1setOf keyword)
+This provides a list of supported member attributes of "print-quality-col" collections.
+
+#### print-quality-attributes-supported (1setOf keyword)
+This provides a list of other supported Job Template attributes that are included in each collection as members. Examples of possibly relevant attributes:
+
+- printer-resolution
+- print-color-mode
+- print-content-optimize
+- print-rendering-intent
 
 
-Proposals
----------
+Earlier Discussion
+------------------
+
+## Proposals
 
 The following options have been proposed:
 
