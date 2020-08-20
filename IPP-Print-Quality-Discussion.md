@@ -44,7 +44,7 @@ Printer Description attribute that provides a list of Printer's supported "print
 This member provides a unique name for the "print-quality-col" collection.
 
 #### print-quality-percent (integer(0:100))
-This member provides a unique number indicating the relative order of this collection in the set of collections provided by "print-quality-col-database". (Or should "print-quality-col-database just be required to contain an ordered set of collections?)
+This member provides a unique number indicating the relative order of this collection in the set of collections provided by "print-quality-col-database". (Or should "print-quality-col-database" just be required to contain an ordered set of collections?)
 
 #### print-quality-col-supported (1setOf keyword)
 This provides a list of supported member attributes of "print-quality-col" collections.
