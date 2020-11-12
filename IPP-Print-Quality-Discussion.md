@@ -1,12 +1,22 @@
 # Overview
 
-Traditional IPP uses the following attributes to describe the desired print quality:
+Traditional IPP uses the "print-quality (type2 enum)" Job Template attribute ([STD92][]) to express a simple print quality intent: 3 ('draft'), 4 ('normal'), or 5 ('high').
 
-- "print-content-optimize" (type2 keyword): 'auto', 'graphic', 'photo', 'text', and 'text-and-graphic'
-- "print-quality" (type2 enum): 'draft', 'normal', and 'high'
-- "printer-resolution" (resolution): Horizontal and vertical resolution in dots-per-inch or dots-per-centimeter
+Additional process-like Job Template attributes provide control over different aspects of the visual processing of each Document:
 
-IPP 3D replaces "printer-resolution" with "print-accuracy" (collection) with members for the X, Y, and Z accuracy in nanometers.
+- "print-color-mode (type2 keyword)": 'auto', 'auto-monochrome', 'bi-level', 'color', 'highlight', 'monochrome', 'process-bi-level', 'process-monochrome' ([PWG5100.13][])
+- "print-content-optimize (type2 keyword)": 'auto', 'graphic', 'photo', 'text', and 'text-and-graphic' ([PWG5100.7][])
+- "print-darkness (integer(-100:100))": Relative darkness of output ([IPP-LABEL][])
+- "print-rendering-intent (type2 keyword)": 'auto', 'absolute', 'perceptual', 'relative', 'relative-bpc', 'saturation' ([PWG5100.13][])
+- "print-speed (integer(1:MAX))": Printing speed in hundredths of millimeters per second ([IPP-LABEL][])
+- "printer-resolution (resolution)": Horizontal and vertical resolution in dots-per-inch or dots-per-centimeter ([STD92])
+
+[IPP-LABEL]: https://ftp.pwg.org/pub/pwg/ipp/registrations/reg-ipplabel10-20200213.pdf
+[PWG5100.7]: https://ftp.pwg.org/pub/pwg/candidates/cs-ippjobext20-20190816-5100.7.pdf
+[PWG5100.13]: https://ftp.pwg.org/pub/pwg/candidates/cs-ippjobprinterext3v10-20120727-5100.13.pdf
+[STD92]: https://tools.ietf.org/html/std92
+
+IPP 3D replaces "printer-resolution" with "print-accuracy (collection)" with members for the X, Y, and Z accuracy in nanometers, along with other process-like attributes to control temperature, humidity, and print speed.
 
 Some PWG members have asked for greater control/flexibility in order to provide feature parity between their traditional printer driver software and IPP.  Specific features/use cases from the current NODRIVER working draft are:
 
@@ -16,48 +26,79 @@ Some PWG members have asked for greater control/flexibility in order to provide 
 - Administrator-Deployed Color Transformation Preference ("Blueprint Output Mode")
 - Print Quality Hints to Influence Printer Color Processing (how to find/group color/quality options)
 
+
 # IPP Workgroup Consensus
 
-The most recent thinking is to adopt the proposal to replace or augment "print-quality" [STD92] with a new "print-quality-col" similar to the "media" / "media-col" or "finishings" / "finishings-col" design pattern.
+During the November 2020 virtual face-to-face meeting, the IPP workgroup had an extended discussion about re-thinking print quality in terms of expressing intent, and acknowledging that certain Job Template attributes used for controlling the print quality were more process-like than intent-based.  The following proposed text for NODRIVER (errata update of PWG 5100.13) explains the current workgroup consensus.
 
-## Job Template Attributes
+## 4.x Print Quality Presets and Processing Attributes
 
-### print-quality-col (collection)
-A collection that supplies the requested print quality level.
+The IPP model focuses on intent (what is desired) and not process (how to do something). The “print-quality” Job Template attribute ([STD92][]) specifies a simple intent that traditionally has amounted to a simple set of presets that are implicitly mapped to a particular output resolution, halftoning algorithm, and color reproduction setting.  However, the simple 'draft', 'normal', and 'high' values offered by the "print-quality" attribute are sometimes not sufficient to express the range of capabilities supported by some Printers.
 
-#### print-quality-template (type2 keyword | name(MAX))
-The name of the requested print quality level.
+The “job-presets-supported” Printer Description attribute (section 6.6.8) provides a way to specify complex intent with explicit mapping to specific Job and Document Template attributes. This allows both a simplified Client user interface ("Stapled, Two-Sided Portrait Document", "Photo on Glossy Paper") as well as proper discovery and control of the individual attributes. These presets can be supplied by the vendor and/or as configured by a local administrator, and through the "preset-category (type2 keyword)" member attribute (section 6.6.8.x) a Client can identify and/or group such presets visually to assist the End User.
 
-#### smixxx-yyy (syntax)
-Vendor extension member attribute named in the "print-quality-attributes-supported" Printer Description attribute.
+Ideally, Clients that support the "job-presets-supported" attribute and "preset-category" member attribute will replace any user interface controls for the legacy "print-quality" with a control to select the presets a Printer reports with the 'print-quality' category.  Such a Client is thus able to support Printers that only offer the simple "print-quality" enumerated values and Printers with more complex needs with a similar user interface.
+
+Some Job Template attributes are inherently process-like such as "media-overprint", "print-color-mode", “print-content-optimize”, "print-darkness", “print-rendering-intent”, "print-speed", and “printer-resolution”.  These do not directly control Job processing but rather provide explicit control over processing variables (e.g, resource limits, bit depths, etc), algorithms (e.g, what kind of halftoning to use), and/or behaviors (e.g, over bleed for borderless printing).  The new “print-process-attributes-supported” Printer Description attribute (section 6.6.x) lists the Job Template attributes that specify how some aspects of Job processing are performed.  A Client supporting this attribute can visually group the user interface controls for these attributes to show the End User which controls relate to the visual processing and output of the Job - so called expert or advanced quality controls - versus those that express ordinary intent such as media size, duplex printing, and so forth.
+
+
+## 6.6.8 job-presets-supported (1setOf collection)
+
+### 6.6.8.x preset-category (type2 keyword)
+
+This RECOMMENDED member attribute specifies the preset type. The following values are defined by this specification:
+
+- 'feature': A preset that selects a particular Printer feature.
+- ‘print-quality’: A preset that selects a particular print quality or visual processing mode for the Printer.
+- 'site': A preset defined by the local administrator for a site-specific activity or workflow.
+
+Note: Because 'print-quality' presets are intended as a replacement for the "print-quality" Job Template attribute ([STD92][]), Printers that report 'print-quality' presets MUST report a preset for each supported "print-quality" value.
+
+### 6.6.8.y Examples
+
+(rework/expand example)
 
 ```
-Should this (or any other member) be allowed in the Job Template attribute collection? For what purpose?
+job-presets-supported={
+  preset-name='draft'
+  preset-category='print-quality'
+  print-content-optimize='text'
+  printer-resolution=300dpi
+},{
+  preset-name='normal'
+  preset-category='print-quality'
+  print-content-optimize='text-and-graphic'
+  printer-resolution=600dpi
+},{
+  preset-name='high'
+  preset-category='print-quality'
+  print-content-optimize='auto'
+  printer-resolution=1200dpi
+},{
+  preset-name='photo'
+  preset-category='print-quality'
+  print-content-optimize='photo'
+  print-rendering-intent='relative-bpc'
+  printer-resolution=1200dpi
+},{
+ preset-name='Marketing Flyers'
+ preset-category='site'
+ finishings=96(fold-letter)
+ media='na_legal_8.5x14in'
+ orientation-requested=4(landscape)
+ print-content-optimize='text-and-graphic'
+ print-rendering-intent='saturation'
+ printer-resolution=1200dpi
+}
 ```
 
-## Printer Description Attributes
+## 6.6.x print-processing-attributes-supported (1setOf keyword)
 
-### print-quality-col-database (1setOf collection)
-Printer Description attribute that provides a list of Printer's supported "print-quality-col" collections. Each collection includes a number of members describing the particular print quality level. Each collection MUST include "print-quality-template" and "print-quality-percent". A collection MUST be provided for each enum value listed in the Printer's "print-quality-supported" Printer Description attribute [STD92].
-
-#### print-quality-template (type2 keyword | name(MAX))
-This member provides a unique name for the "print-quality-col" collection.
-
-#### print-quality-percent (integer(0:100))
-This member provides a unique number indicating the relative order of this collection in the set of collections provided by "print-quality-col-database". (Or should "print-quality-col-database" just be required to contain an ordered set of collections?)
-
-### print-quality-col-supported (1setOf keyword)
-This provides a list of supported that are Job Template attributes that are member attributes of "print-quality-col" collections  . Examples of possibly relevant attributes:
-
-- printer-resolution
-- print-color-mode
-- print-content-optimize
-- print-rendering-intent
-- SMIxxxx- (limit allowable syntaxes to those that are in "print-quality-hints-supported")
+This REQUIRED attribute lists the Job and Document Template attributes that specify processing variables such as algorithms, rendering behaviors, and resource limits.  Printers that support the "media-overprint" (section 6.2.x), "print-color-mode" (section 6.2.x), “print-content-optimize” ([PWG5100.7][]), "print-darkness" ([IPP-LABEL][]), “print-rendering-intent” (section 6.2.x), "print-speed" ([IPP-LABEL][]), and/or “printer-resolution” ([STD92][]) Job Template attributes MUST list the corresponding attributes in the "print-processing-attributes-supported" attribute.
 
 
-Earlier Discussion
-------------------
+
+# Earlier Discussion
 
 ## Proposals
 
@@ -80,8 +121,7 @@ The following options have been proposed:
 > Issues identified: This proposal has not yet been fully discussed.
 
 
-"print-quality" Enum Proposal
------------------------------
+## "print-quality" Enum Proposal
 
 | Enum Value | Enum Label | Description                                        |
 | ---------- | ---------- | -------------------------------------------------- |
@@ -99,15 +139,46 @@ The following options have been proposed:
 | 22         | custom-22  | Non-linear custom print quality                    |
 
 
-"print-quality-col" Proposal
-----------------------------
+## "print-quality-col" Proposal
 
-Job Template attribute: "print-quality-col" (collection)
-Printer Description attributes: "print-quality-col-database" (1setOf collection), "print-quality-col-default" (collection), "print-quality-col-supported" (1setOf keyword), and various "xxx-supported" attributes for each member attribute.
+Replace or augment "print-quality" [STD92] with a new "print-quality-col" similar to the "media" / "media-col" or "finishings" / "finishings-col" design pattern.
 
-Member attributes:
+### Job Template Attributes
 
-- "quality-template" (type2 keyword | name(MAX)): REQUIRED name of the print quality level. 'draft', 'normal', and 'high' directly map to the "print-quality" enum values.
+#### print-quality-col (collection)
+A collection that supplies the requested print quality level.
+
+##### print-quality-template (type2 keyword | name(MAX))
+The name of the requested print quality level.
+
+##### smixxx-yyy (syntax)
+Vendor extension member attribute named in the "print-quality-attributes-supported" Printer Description attribute.
+
+```
+Should this (or any other member) be allowed in the Job Template attribute collection? For what purpose?
+```
+
+### Printer Description Attributes
+
+#### print-quality-col-database (1setOf collection)
+Printer Description attribute that provides a list of Printer's supported "print-quality-col" collections. Each collection includes a number of members describing the particular print quality level. Each collection MUST include "print-quality-template" and "print-quality-percent". A collection MUST be provided for each enum value listed in the Printer's "print-quality-supported" Printer Description attribute [STD92].
+
+##### print-quality-template (type2 keyword | name(MAX))
+This member provides a unique name for the "print-quality-col" collection.
+
+##### print-quality-percent (integer(0:100))
+This member provides a unique number indicating the relative order of this collection in the set of collections provided by "print-quality-col-database". (Or should "print-quality-col-database" just be required to contain an ordered set of collections?)
+
+#### print-quality-col-supported (1setOf keyword)
+This provides a list of supported that are Job Template attributes that are member attributes of "print-quality-col" collections  . Examples of possibly relevant attributes:
+
+- printer-resolution
+- print-color-mode
+- print-content-optimize
+- print-rendering-intent
+- SMIxxxx- (limit allowable syntaxes to those that are in "print-quality-hints-supported")
+
+### Prior Member Attributes
 
 - "quality-percent" (integer(0:100)): RECOMMENDED relative quality level to support slider-style print quality selection. 'draft' = 25, 'normal' = 50, 'high' = 75.
 
@@ -125,7 +196,7 @@ Member attributes:
 
 - Other member attributes? [Smith @ HP] - vendor extensions? or an attribute listing keywords that are attribute names of vendor-unique print quality related attributes, analogous to "print-quality-hints-supported"?
 
-### Comments / Feedback
+#### Comments / Feedback
 
 1. [Smith @ HP] This could provide an alternative for extending the "print-quality" attribute *and* also provide a container to replace the proposed "print-quality-hints-supported" attribute as well.
 2. [Smith @ HP] We should consider the factors that contribute to users and operators offering different print quality levels.
