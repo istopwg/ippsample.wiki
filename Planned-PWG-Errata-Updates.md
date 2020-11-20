@@ -1,5 +1,5 @@
-PWG 5100.12-2015: IPP 2.0, 2.1, and 2.2
-=======================================
+PWG 5100.12-YYYY: Internet Printing Protocol/2.0: Fourth Edition
+================================================================
 
 History:
 
@@ -22,3 +22,33 @@ The goals for an updated PWG 5100.12 are:
 5. Redefine the IPP/2.2 conformance level as Production Printers that SHOULD conform to PPX 2.0
 
 6. Provide non-normative references to NODRIVER 2.0 (for ipp-features-supported) and text that explains that the old hammer of IPP version is no longer used to identify major features.
+
+
+PWG 5100.14-YYYYY: IPP Everywhere v2.0
+======================================
+
+History:
+
+- PWG 5100.14-2013: IPP Everywhere v1.0: Initial version
+- PWG 5100.14-2020: IPP Everywhere v1.1: Changes for B&W printers and some clarifications
+
+The goals for an updated IPP Everywhere specification are:
+
+1. Make current RECOMMENDED attributes REQUIRED or CONDITIONALLY REQUIRED
+   - General attributes: "job-mandatory-attributes-supported","job-presets-supported", "job-privacy-xxx","jpeg-xxx-supported", "max-page-ranges-supported", "pdf-xxx-supported", "print-content-optimize-xxx", "print-scaling-xxx", "printer-current-time", "printer-dns-sd-name", "printer-firmware-xxx", "printer-input-tray", "printer-output-tray", "printer-privacy-policy-uri", "printer-strings-xxx"
+   - Job Accounting and Transaction attributes: "charge-info-message", "job-account-id-xxx", "job-account-type-xxx", "job-accounting-user-id-xxx", "job-authorization-uri-xxx", "job-charge-info", "job-impressions-estimated", "printer-charge-info-xxx"
+Enterprise attributes: "job-password-xxx", etc.
+
+2. Make IPPS/TLS support REQUIRED (all current 1.0/1.1 printers do)
+
+3. Maybe add RECOMMENDED/COND. REQUIRED for IPP INFRA/SYSTEM Proxy with OAuth support?
+
+4. Add requirement that printer support Get-Printer-Attributes on "/" path for static discovery (you know the IP address but not the resource path - all current 1.0/1.1 printers do)
+
+Discussion:
+
+1. Require FaxOut support (for MFPs that support PC facsimile)?
+
+2. Add/test specific feature levels/classes of printers (finishings, enterprise, etc.)?
+
+3. Require System service support for MFPs and/or managed/cloud configurations (for Client too so they can discover printers given an IP address or hostname)?
