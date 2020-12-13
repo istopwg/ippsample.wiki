@@ -30,9 +30,30 @@ PWG 5100.14-YYYYY: IPP Everywhere v2.0
 History:
 
 - PWG 5100.14-2013: IPP Everywhere v1.0: Initial version
-- PWG 5100.14-2020: IPP Everywhere v1.1: Changes for B&W printers and some clarifications
+- PWG 5100.14-2020: IPP Everywhere v1.1: Changes for B&W printers, some clarifications and additional recommendations
 
 The goals for an updated IPP Everywhere specification are:
+
+1. Mandate support for valuable features that were added as recommendations in v1.1.
+   1. TLS 1.2
+   2. Privacy
+   3. Job Accounting
+2. Add feature definitions for important "vertical solution" use cases
+   1. Cloud printing
+   2. Finishings
+   3. Authentication with different methods (e.g. Basic, Digest, OAuth2)
+   4. Job Release
+   5. Job Storage
+3. Define a complete IPP Everywhere MFD by adding new IPP Everywhere service definitions
+   1. Scan
+   2. FaxOut
+   3. System
+4. Define tests to certify standard common features
+   1. Sides
+   2. Variations in page orientation (e.g. mixed portrait / landscape pages in source document tested with both short and long edge feed media)
+
+
+These are the changes planned to satisfy the above goals:
 
 1. Make current RECOMMENDED attributes REQUIRED or CONDITIONALLY REQUIRED
    - General attributes: "job-mandatory-attributes-supported","job-presets-supported", "job-privacy-xxx","jpeg-xxx-supported", "max-page-ranges-supported", "pdf-xxx-supported", "print-content-optimize-xxx", "print-scaling-xxx", "printer-current-time", "printer-dns-sd-name", "printer-firmware-xxx", "printer-input-tray", "printer-output-tray", "printer-privacy-policy-uri", "printer-strings-xxx"
