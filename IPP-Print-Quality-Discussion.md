@@ -29,7 +29,9 @@ Some PWG members have asked for greater control/flexibility in order to provide 
 
 # IPP Workgroup Consensus
 
-During the November 2020 virtual face-to-face meeting, the IPP workgroup had an extended discussion about re-thinking print quality in terms of expressing intent, and acknowledging that certain Job Template attributes used for controlling the print quality were more process-like than intent-based.  The following proposed text for NODRIVER (errata update of PWG 5100.13) explains the current workgroup consensus.
+During the November 2020 virtual face-to-face meeting, the IPP workgroup had an extended discussion about re-thinking print quality in terms of expressing intent, and acknowledging that certain Job Template attributes used for controlling the print quality were more process-like than intent-based.  The following text was proposed for NODRIVER (errata update of PWG 5100.13) explains the current workgroup consensus. 
+
+At the May 2021 F2F, the editor of NODRIVER accepted this plan to expand "job-presets-supported" with a "preset-category" member and to define a new "print-processing-attributes-supported " Printer Description attribute. The IPP Workgroup consensus was to accept this as the plan moving forward. It has been incorporated into NODRIVER as of the [2021-05-01 draft](https://ftp.pwg.org/pub/pwg/ipp/wd/wd-ippnodriver20-20210501-rev.pdf).
 
 ## 4.x Print Quality Presets and Processing Attributes
 
