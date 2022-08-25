@@ -33,3 +33,9 @@ TPM 2.0 provides a platform identity device ID and certificate. Once connected t
 - Ira will investigate limitations of certificate life time, renewal
 
 The TPM might be used to generate an X.509 certificate that would be more trustworthy than a self-signed cert (important to OAuth authorization flow to confirm identity of printer)
+
+
+Updated UML Sequence Diagram (Beta)
+-----------------------------------
+[ipp-authentication-6-http-oauth2.pdf](https://github.com/istopwg/ippsample/files/9427540/ipp-authentication-6-http-oauth2.pdf)
+
