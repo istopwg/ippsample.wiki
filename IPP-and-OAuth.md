@@ -15,7 +15,7 @@ Slides/Resources
 ----------------
 
 - [August F2F Slides](https://ftp.pwg.org/pub/pwg/ipp/slides/ipp-wg-agenda-august-22.pdf#page=28)
-- [Smith's Use Case Slides](https://ftp.pwg.org/pub/pwg/ipp/slides/OAuth-2.0-Use-Case-Diagrams-2022-08-23.pdf)
+- [Smith's Use Case Slides](https://ftp.pwg.org/pub/pwg/ipp/slides/OAuth-2.0-Use-Case-Diagrams-2022-09-01.pdf)
 
 
 X.509 Certificate Validation
