@@ -27,9 +27,7 @@ Clients needs to validate the hostname used to connect to the Printer/System wit
 Proof Key for Code Exchange
 ---------------------------
 
-> *Note:* Fill this out.
-
-[Proof Key for Code Exchange](https://auth0.com/docs/get-started/authentication-and-authorization-flow/authorization-code-flow-with-proof-key-for-code-exchange-pkce) ([RFC 7636](https://www.rfc-editor.org/rfc/rfc7636)) should be used for Client authorization.
+[Proof Key for Code Exchange](https://auth0.com/docs/get-started/authentication-and-authorization-flow/authorization-code-flow-with-proof-key-for-code-exchange-pkce) ([RFC 7636](https://www.rfc-editor.org/rfc/rfc7636)) should always be used for Client authorization, SHOULD NOT use implicit flow (matches OAuth WG recommendations/best practices).
 
 
 Device Authorization Grant
@@ -68,6 +66,20 @@ TPM 2.0 provides a platform identity device ID and certificate. Once connected t
 - Ira will investigate limitations of certificate life time, renewal
 
 The TPM might be used to generate an X.509 certificate that would be more trustworthy than a self-signed cert (important to OAuth authorization flow to confirm identity of printer)
+
+
+Cloud Printing
+--------------
+
+[Three main use cases](https://ftp.pwg.org/pub/pwg/ipp/slides/OAuth-2.0-Use-Case-Diagrams-2022-09-01.pdf#page=2):
+
+- Client prints to cloud, Printer/Proxy pulls processed document data from cloud, Client and Printer authorize using OAuth/X.509
+- Client prints to Printer, Printer processes document data locally, Client and Printer authorize using OAuth/X.509
+- Client prints to Printer, Printer pushes document data to cloud and pulls processed document data from cloud, Client and Printer authorize using OAuth/X.509
+
+OAuth authorization server and Infrastructure Printer can be local or cloud-based.
+
+OAuth implementation choices can impact performance - JWT (JSON Web Token) allows each party to know the details of the authorization without introspection back to the authorization server, can be validated "offline".
 
 
 Updated UML Sequence Diagram (Beta)
