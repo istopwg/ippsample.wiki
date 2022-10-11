@@ -12,6 +12,7 @@ Proposed Work
 - Update sequence diagram to include:
   - PKCE instead of Client ID / Client Secret in authorization code flow
   - Client validating certificates or something else provided by the printer and the Authorization Server to validate they are both taking part in the same ecosystem
+  - Add Get-User-Printer-Attributes to the flow as well
 
 
 Slides/Resources
