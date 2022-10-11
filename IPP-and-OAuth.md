@@ -9,6 +9,9 @@ Proposed Work
 - Errata update of PWG 5100.22-2019: IPP System Service v1.0 (SYSTEM) to address known issues and add explicit OAuth/X.509 support
 - Errata update of PWG 5199.10-2019: IPP Authentication Methods v1.0 to amend OAuth recommendations/descriptions
 - New PWG 5199.x: Cloud Printing with IPP Everywhere v1.0 best practice for cloud printing
+- Update sequence diagram to include:
+-- PKCE instead of Client ID / Client Secret in authorization code flow
+-- Client validating certificates or something else provided by the printer and the Authorization Server to validate they are both taking part in the same ecosystem
 
 
 Slides/Resources
