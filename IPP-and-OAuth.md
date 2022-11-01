@@ -51,9 +51,11 @@ Token Exchange ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)) should be us
 Scopes
 ------
 
-Scopes can map to IPP access roles (End User, Operator, Administrator), but OAuth doesn't define a set meaning and they get used for many different purposes (roles, access rights, etc.)  A Printer/System advertises all of the scopes that are assigned (usually out of band from IPP) for use with that Printer/System in the "oauth-authorization-scope (1setOf name(MAX))" Printer/System Description attribute, and the Client requests those scopes when getting an authorization grant token.  The Client can use the Get-User-Printer-Attributes operation to query the subset of operations that are allowed once authorization is granted, but otherwise there is no way to know what the scopes mean. *This usage of Get-User-Printer-Attributes is not limited to OAuth.*
-
 From a Client perspective, scopes are opaque strings (included in auth request). From a Printer perspective, scopes need to be configured (out of band) to map to access roles or capabilities (e.g. can print color).  The Client has to get separate tokens for multiple printers if the scopes and/or authorization servers differ.  Token Exchange can reuse Access Token if the scopes are the same.
+
+Scopes can map to IPP access roles (End User, Operator, Administrator), but OAuth doesn't define a set meaning and they get used for many different purposes (roles, access rights, etc.)  A Printer/System advertises all of the scopes that are assigned (usually out of band from IPP) for use with that Printer/System in the "oauth-authorization-scope (1setOf name(MAX))" Printer/System Description attribute, and the Client requests those scopes when getting an authorization grant token.  The Client can use the Get-User-Printer-Attributes operation to query the subset of operations that are allowed once authorization is granted, but otherwise there is no way to know what the scopes mean. *This usage of Get-User-Printer-Attributes is not limited to OAuth 2.0.*
+
+In cases where a single Authorization Service is used for multiple "contexts" (i.e, multiple enterprises or a mixture of enterprises and consumer users), the scopes should be "identifiers" for each "context". These "contexts" could be highly granular such as on a per-printer basis, or they might encompass multiple printers, which you might find in an office or campus "enterprise" context. If the number of scopes is large (greater than 200?) then the scopes should only be listed by the printer via its `"oauth-authorization-scope"` attribute, and not listed in the discovery metadata JSON information.
 
 Recommend OpenID to implement roles/permissions instead of scopes in order to avoid caching issues.
 
