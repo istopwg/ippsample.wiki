@@ -23,6 +23,7 @@ Slides/Resources
 - [Smith's Use Case Slides](https://ftp.pwg.org/pub/pwg/ipp/slides/OAuth-2.0-Use-Case-Diagrams-2022-09-01.pdf)
 - [Google's OAuth White Paper](https://ftp.pwg.org/pub/pwg/ipp/whitepaper/OAuth-based-authentication-for-IPP-Print-Systems-2.pdf)
 - [OAuth 2.0 Rich Authorization Requests](https://datatracker.ietf.org/doc/draft-ietf-oauth-rar/)
+- [Microsoft Universal Print Service](https://learn.microsoft.com/en-us/universal-print/)
 
 
 Multiple Identities
