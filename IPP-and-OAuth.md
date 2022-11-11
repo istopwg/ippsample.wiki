@@ -13,6 +13,7 @@ Proposed Work
   - PKCE instead of Client ID / Client Secret in authorization code flow
   - Client validating certificates or something else provided by the printer and the Authorization Server to validate they are both taking part in the same ecosystem
   - Add Get-User-Printer-Attributes to the flow as well
+- Generate trust diagram showing how each entity (Client, Authorization Server, Printer, Proxy, Infrastructure Printer) trusts the others
 
 
 Slides/Resources
@@ -20,12 +21,45 @@ Slides/Resources
 
 - [August F2F Slides](https://ftp.pwg.org/pub/pwg/ipp/slides/ipp-wg-agenda-august-22.pdf#page=28)
 - [Smith's Use Case Slides](https://ftp.pwg.org/pub/pwg/ipp/slides/OAuth-2.0-Use-Case-Diagrams-2022-09-01.pdf)
+- [Google's OAuth White Paper](https://ftp.pwg.org/pub/pwg/ipp/whitepaper/OAuth-based-authentication-for-IPP-Print-Systems-2.pdf)
+- [OAuth 2.0 Rich Authorization Requests](https://datatracker.ietf.org/doc/draft-ietf-oauth-rar/)
+
+
+Multiple Identities
+-------------------
+
+Problem: User has multiple online identities through the same OpenID (OAuth) authorization service. Needs to use home account with home printers and work account with work printers, but all printers advertise the same "oauth-authorization-server-uri" and "oauth-authorization-scope" values.
+
+- The OpenID service will presumably be able to deny the token request in case of a mismatch (home-token accessing work-printer and vice-versa)
+- Client then knows to go through the authorization workflow to obtain a new token.
+- Is there a way to avoid all of the round trip and provide a better user experience?
+  - Yes, use different authorization server URIs or scopes for different organizations
+
+
+OAuth Authorization Server Validation
+-------------------------------------
+
+- Client/Printer should validate that URI points to known/trusted server/service
+  - Possibly offer TOFU for new servers, but that can still be a point of attack
+- Client/Printer MUST also validate X.509 cert when negotiating TLS connection to server
+  - Self-signed explicitly not allowed for auth servers, not even for pinned certs
+
+
+X.509 Certificate Generation
+----------------------------
+
+- Public CA-signed (manual process, only for globally registered domains)
+- Private CA-signed (ACME or other proprietary/standardized process for locally registered domains)
+- IoT ACME: Possible with some known limitations (.local isn't unique, guarantees can't be as strong)
+- Self-signed: not allowed for OAuth
 
 
 X.509 Certificate Validation
 ----------------------------
 
 Clients needs to validate the hostname used to connect to the Printer/System with the X.509 certificate.  Unlike regular printing, a TOFU policy for self-signed certificates cannot be used due to the greater danger of man-in-the-middle attacks exposing OAuth credentials.  Clients should ensure that certs are either signed by a trusted root or a specific self-signed certificate has been explicitly allowed.
+
+- .local certificates cannot be trusted to the same level as a registered domain, even with IoT ACME, because ".local" isn't unique and depends on time-of-use
 
 
 Proof Key for Code Exchange
@@ -47,6 +81,11 @@ Token Exchange
 
 Token Exchange ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)) should be used to further minimize disclosure of Client credentials and to validate the Printer/System with the OAuth authorization server.  The "resource" value is the "printer-uri" or "system-uri" that was used to connect to the Printer/System.  One further benefit is that the issued tokens can have a relatively short lifetime to minimize the chances of tokens being reused for malicious purposes.
 
+- Need to use Printer/System URI since *that* is the resource the Client is accessing and can validate (earlier proposals had the Printer/System supplying a resource value to use, but that can be spoofed)
+- Potential issues:
+  - Resource URIs with mDNS hostnames (printer.local) are not globally unique, what if you get two different printers both registered with the same URI?
+  - But most printers have default hostnames based on the MAC address and it is unlikely that OAuth will be used solely with mDNS
+
 
 Scopes
 ------
@@ -58,6 +97,8 @@ Scopes can map to IPP access roles (End User, Operator, Administrator), but OAut
 In cases where a single Authorization Service is used for multiple "contexts" (i.e, multiple enterprises or a mixture of enterprises and consumer users), the scopes should be "identifiers" for each "context". These "contexts" could be highly granular such as on a per-printer basis, or they might encompass multiple printers, which you might find in an office or campus "enterprise" context. If the number of scopes is large (greater than 200?) then the scopes should only be listed by the printer via its `"oauth-authorization-scope"` attribute, and not listed in the discovery metadata JSON information.
 
 Recommend OpenID to implement roles/permissions instead of scopes in order to avoid caching issues.
+
+Also look at the [OAuth 2.0 Rich Authorization Requests](https://datatracker.ietf.org/doc/draft-ietf-oauth-rar/) RFC draft.
 
 
 Trusted Platform Module (TPM)
