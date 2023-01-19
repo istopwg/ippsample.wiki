@@ -24,6 +24,7 @@ Slides/Resources
 - [Google's OAuth White Paper](https://ftp.pwg.org/pub/pwg/ipp/whitepaper/OAuth-based-authentication-for-IPP-Print-Systems-2.pdf)
 - [OAuth 2.0 Rich Authorization Requests](https://datatracker.ietf.org/doc/draft-ietf-oauth-rar/)
 - [Microsoft Universal Print Service](https://learn.microsoft.com/en-us/universal-print/)
+- [Google OAuth User Identity](https://ftp.pwg.org/pub/pwg/ipp/whitepaper/google-pwg_user_identity.pdf)
 
 
 Multiple Identities
