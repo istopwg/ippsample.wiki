@@ -134,10 +134,8 @@ OAuth implementation choices can impact performance - JWT (JSON Web Token) allow
 Updated UML Sequence Diagram (Beta)
 -----------------------------------
 PDF Version:
-[ipp-authentication-6-http-oauth2-20221116.pdf](https://github.com/istopwg/ippsample/files/10024495/ipp-authentication-6-http-oauth2-20221116.pdf)
+[ipp-authentication-6-http-oauth2-20230109.pdf](https://github.com/istopwg/ippsample/files/10531918/ipp-authentication-6-http-oauth2-20230109.pdf)
 
 
 SVG Version (should appear in your browser):
-![ipp-authentication-6-http-oauth2-20221116](https://user-images.githubusercontent.com/8714934/202257973-89a62a9d-5f99-405b-a0d8-9a1074aa18ab.svg)
-
-
+![ipp-authentication-6-http-oauth2-20230109](https://user-images.githubusercontent.com/8714934/215381059-4dd9d265-e29d-4705-ab18-4a67322c7cd1.svg)
