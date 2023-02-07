@@ -25,6 +25,7 @@ Slides/Resources
 - [OAuth 2.0 Rich Authorization Requests](https://datatracker.ietf.org/doc/draft-ietf-oauth-rar/)
 - [Microsoft Universal Print Service](https://learn.microsoft.com/en-us/universal-print/)
 - [Google OAuth User Identity](https://ftp.pwg.org/pub/pwg/ipp/whitepaper/google-pwg_user_identity.pdf)
+- Internet Draft: [ACME-Based Provisioning of IoT Devices](https://datatracker.ietf.org/doc/draft-sweet-iot-acme/)
 
 
 Multiple Identities
