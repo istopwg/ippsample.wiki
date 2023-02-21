@@ -86,7 +86,7 @@ Token Exchange ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)) should be us
 
 - Need to use Printer/System URI since *that* is the resource the Client is accessing and can validate (earlier proposals had the Printer/System supplying a resource value to use, but that can be spoofed)
 - Potential issues:
-  - Resource URIs with mDNS hostnames (printer.local) are not globally unique, what if you get two different printers both registered with the same URI?
+  - Resource URIs with mDNS hostnames (printer.local) are not globally unique, what if you get two different printers both registered with the same URI? [Smith's OAuth 2.0 Trust Relationships and Use Case Slides](https://ftp.pwg.org/pub/pwg/ipp/slides/OAuth-2.0-Trust-Relationships-and-Use-Case-Diagrams-2023-02-20.pdf)
   - But most printers have default hostnames based on the MAC address and it is unlikely that OAuth will be used solely with mDNS
 
 
