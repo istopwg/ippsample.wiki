@@ -20,7 +20,7 @@ Slides/Resources
 ----------------
 
 - [August F2F Slides](https://ftp.pwg.org/pub/pwg/ipp/slides/ipp-wg-agenda-august-22.pdf#page=28)
-- [Smith's Use Case Slides](https://ftp.pwg.org/pub/pwg/ipp/slides/OAuth-2.0-Trust-Relationships-and-Use-Case-Diagrams-2023-02-20.pdf)
+- [Smith's OAuth 2.0 Trust Relationships and Use Case Slides](https://ftp.pwg.org/pub/pwg/ipp/slides/OAuth-2.0-Trust-Relationships-and-Use-Case-Diagrams-2023-02-20.pdf)
 - [Google's OAuth White Paper](https://ftp.pwg.org/pub/pwg/ipp/whitepaper/OAuth-based-authentication-for-IPP-Print-Systems-2.pdf)
 - [OAuth 2.0 Rich Authorization Requests](https://datatracker.ietf.org/doc/draft-ietf-oauth-rar/)
 - [Microsoft Universal Print Service](https://learn.microsoft.com/en-us/universal-print/)
