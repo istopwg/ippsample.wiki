@@ -2,6 +2,8 @@
 
 This page is an aggregation place to list use cases supported by the Internet Printing Protocol (IPP). These use cases may apply equally to 2D and 3D printing.
 
+The list items may eventually be converted into L3 headings and fleshed out with descriptions.
+
 ## IPP Implementer's Guide v2 Task Use Cases
 
 1. Find A Printer
