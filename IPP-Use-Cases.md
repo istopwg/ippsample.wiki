@@ -20,9 +20,8 @@ This page is an aggregation place to list use cases supported by the Internet Pr
 
 1. Respond to Printer Authentication Challenge - HTTP Basic or Digest
 2. Respond to Printer Authentication Challenge -OAuth 2.0
-3. Supplies status
-4. Find a Printer Across Multiple Transports
-5. Job History
+3. Find a Printer Across Multiple Transports
+4. Job History
 
 ## User Print Feature Use Cases
 
