@@ -12,6 +12,8 @@ If provided an IP address or hostname, a Client can directly contact that host v
 
 ### Validate Printer Reachability and User Access
 
+TBD
+
 ### Identify a Printer
 
 A Client can help the User identify a particular Printer using the "Identify-Printer" operation to have the Printer perform some action to identify itself (make a noise, flash a light, show a message on its control panel, etc.).
@@ -22,42 +24,115 @@ A Client can discover the capabilities of a Printer using the Get-Printer-Attrib
 
 ### Check Constraints Between Print Options
 
+TBD
+
 ### Submit a Print Job
+
+TBD
 
 ### Monitor Job Status
 
+TBD
+
 ### Cancel a Print Job During Job or Document Creation
+
+TBD
 
 ### Get Printer Supplies Status
 
+TBD
+
 ### Error Handling
 
+TBD
 
-## Additional Basic Task Use Cases
+### Respond to Printer Authentication Challenge - HTTP Basic or Digest
 
-1. Respond to Printer Authentication Challenge - HTTP Basic or Digest
-2. Respond to Printer Authentication Challenge -OAuth 2.0
-3. Find a Printer Across Multiple Transports
-4. Job History
+TBD
+
+### Respond to Printer Authentication Challenge -OAuth 2.0
+
+TBD
+
+### Find a Printer Across Multiple Transports
+
+TBD
+
+### Job History
 
 ## User Print Feature Use Cases
 
-1. Media Selection (By Size or Type) - Available Media Sizes
-2. Media Selection (By Size or Type) - All Supported Media Sizes
-3. Page Setup - Word Processor or Presentation
-4. Page Setup - Web Browser or Spreadsheet
-5. Page Layout - Photo App
-6. Page Preview
-7. Copies
-8. Duplex / Two-sided printing
-9. Color / Monochrome printing
-10. Orientation
-11. Margins Override
-12. Scaling
-13. Finishing and Finishing Preview
-14. Constraints - Automatic Resolution
-15. Constraints - Resolution Following Approval
-16. Job Release - Push Release
-17. Job Proof and Suspend
-18. Job Storage
+TBD
+
+### Media Selection (By Size or Type) - Available Media Sizes
+
+TBD
+
+### Media Selection (By Size or Type) - All Supported Media Sizes
+
+TBD
+
+### Page Setup - Word Processor or Presentation
+
+TBD
+
+### Page Setup - Web Browser or Spreadsheet
+
+TBD
+
+### Page Layout - Photo App
+
+TBD
+
+### Page Preview
+
+TBD
+
+### Copies
+
+TBD
+
+### Duplex / Two-sided printing
+
+TBD
+
+### Color / Monochrome printing
+
+TBD
+
+### Orientation
+
+TBD
+
+### Margins Override
+
+TBD
+
+### Scaling
+
+TBD
+
+### Finishing and Finishing Preview
+
+TBD
+
+### Constraints - Automatic Resolution
+
+TBD
+
+### Constraints - Resolution Following Approval
+
+TBD
+
+### Job Release - Push Release
+
+TBD
+
+### Job Proof and Suspend
+
+TBD
+
+### Job Storage
+
+
 
