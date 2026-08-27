@@ -65,8 +65,8 @@ The corresponding Resource Status attribute for a future SYSTEM update could the
 Smith also noticed we do not have a "printer-state-reasons" or "system-state-reasons" keyword that indicates that the Printer or System is/will soon be restarting, and Mike has proposed adding a 'restarting' keyword for this purpose.  Presumably a Client would see this immediately prior to the Printer/System doing its restart, either from a Get-Printer/System-Attributes response or via a notification event in a Get-Notifications response.
 
 
-Proposed Changes
-----------------
+Proposed Changes to FWUPDATE
+----------------------------
 
 For FWUPDATE, simplify the "printer-state-reasons" keywords to the following list:
 
@@ -86,8 +86,15 @@ For FWUPDATE, simplify the "printer-state-reasons" keywords to the following lis
 - 'firmware-update-successful': Firmware has been updated successfully
 - 'firmware-update-validation-failed': Unable to validate new firmware
 - 'firmware-update-validation-in-progress': Validating new firmware
+- 'restarting': Printer is/about to restart and will not be accessible for a period of time.
 
-This uses a common "firmware-update" prefix instead of "new-firmware-update" and eliminates the "cleanup" and "recovery" values which are both implementation-specific and probably unnecessary details - all the Client cares about is "did this work".  Also, failed cleanup/recovery isn't actionable.
+This uses a common "firmware-update" prefix instead of "new-firmware-update" and eliminates the "cleanup" and "recovery" values which are both implementation-specific and probably unnecessary details - all the Client cares about is "the Printer did this work for the firmware update".  Also, failed cleanup/recovery isn't actionable by the Client.
+
+Also add a "printer-new-firmware-restart-time (integer(0:MAX))" Printer Status attribute that provides the estimated number of seconds that the Printer will be inaccessible when installing/activating new firmware.
+
+
+Proposed Changes to SYSTEM
+--------------------------
 
 For SYSTEM, adopt the terminology/model from FWUPDATE and add (applicable) new "resource-state-reasons" keywords to correspond to the "printer-state-reasons" from FWUPDATE to reflect intermediate/terminating state for the Install-Resource operation, e.g.:
 
@@ -97,3 +104,5 @@ For SYSTEM, adopt the terminology/model from FWUPDATE and add (applicable) new "
 - 'installation-in-progress': Installing new firmware
 - 'validation-failed': Unable to validate new firmware
 - 'validation-in-progress': Validating new firmware
+
+Also add a "resource-restart-time (integer(0:MAX))" Resource Status attribute that provides the estimated number of seconds that the Printer/System will be inaccessible when installing/activating the resource.
