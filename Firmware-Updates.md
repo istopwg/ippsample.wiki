@@ -76,6 +76,7 @@ For FWUPDATE, simplify the "printer-state-reasons" keywords to the following lis
 - 'firmware-update-acquisition-in-progress': Downloading new firmware
 - 'firmware-update-activation-failed': Unable to activate new firmware
 - 'firmware-update-activation-in-progress': Activation in progress (might be paired with 'restarting')
+- 'firmware-update-available': New firmware is available
 - 'firmware-update-delay-until-specified': The "delay-update-until" operation attribute was specified
 - 'firmware-update-failed': The most recent firmware update has failed (might be paired with other 'xxx-failed' keywords)
 - 'firmware-update-in-progress': A firmware update is in progress (might be paired with other 'xxx-in-progress' keywords)
