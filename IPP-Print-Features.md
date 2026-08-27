@@ -1,7 +1,20 @@
 # IPP Print Features
 
-This document lists common user-facing print features and how they are supported
-using IPP. Each feature definition provides the following
+This document lists print features and how they are supported using IPP.
+Sections 1–10 cover features a Client directly exposes to, or that a Client
+exposes as an observable result for, an end user — a print-dialog option, a
+physical output difference, or an interactive device/status action.
+[Section 11](#11-invisible--facilitator-features) covers a small set of
+supporting mechanisms this document also tracks — attributes that exist to
+serve administrators/fleet-management or to enforce access/transport
+security in the background, with no direct, independently-chosen presence
+in a typical print dialog. Protocol/negotiation mechanics that are purely
+plumbing (capability discovery, DNS-SD advertisement, `Validate-Job`
+semantics, constraint resolution, conformance signaling) are intentionally
+excluded from both — they're already covered by the IPP Implementor's
+Guide v2[[ig]](#ig) and aren't independent customer-visible features in their own right.
+
+Each feature definition provides the following
 
 - **Description** - A description of the feature
 - **Detection** — How a Client discovers whether and to what extent a Printer
@@ -78,18 +91,6 @@ document.
   may trigger `printer-state-reasons` = `media-type-mismatch` (vendor
   extension) or output quality degradation with no protocol-level error.
 
-### Media weight / thickness
-- **Detection:** `media-col-database`[[jobext]](#jobext) entries include
-  `media-weight-metric` alongside size/type/source.
-- **Client Preview:** No — purely a physical/engine setting with no
-  rendering surface.
-- **Job Submission / Job Ticket:** `media-col`[[jobext]](#jobext)
-  (`media-weight-metric` member), generally bundled with `media-type` since
-  weight is rarely set independently.
-- **Expected Result:** Printer selects appropriate fuser/feed path settings;
-  no dedicated top-level `*-supported` attribute exists, so support is
-  inferred from `media-col-database` entries only.
-
 ### Borderless printing
 - **Detection:** `media-col-database`[[jobext]](#jobext) entries where
   `media-*-margin-supported`[[rfc8011]](#rfc8011) includes `0`, or a
@@ -119,6 +120,26 @@ document.
   applicable here — instead vendors may report via
   `job-state-message` only, since IPP has no standard "content clipped"
   reason.
+
+### Overprint / bleed expansion
+- **Detection:** `media-overprint-supported`[[nodriver]](#nodriver) boolean gate, plus
+  `media-overprint-distance-supported`[[nodriver]](#nodriver) - a range, in hundredths
+  of millimeters - and `media-overprint-method-supported`[[nodriver]](#nodriver) -
+  values `none`, `extend`, `scale`.
+- **Client Preview:** Yes — distance and method are both known locally,
+  so the client can render the expanded Finished Page Image relative to
+  the media's margins accurately (`extend` replicates edge pixel values
+  outward; `scale` enlarges the whole Impression).
+- **Job Submission / Job Ticket:** `media-overprint`[[nodriver]](#nodriver) collection
+  with `overprint-distance` and `overprint-method` members.
+- **Expected Result:** Printer expands each Finished Page Image beyond
+  the selected media size's margins by the requested distance using the
+  requested method, so that content still reaches the physical edge of
+  the sheet despite feed/registration tolerance. This is distinct from
+  [Borderless printing](#borderless-printing): borderless requests
+  zero margins outright, while overprint intentionally over-extends the
+  imprinted area past whatever margins are in effect (zero or not) to
+  cover registration error.
 
 ### Output tray / bin selection
 - **Detection:** `output-bin-supported`[[rfc8011]](#rfc8011) - list of bin keywords,
@@ -178,14 +199,24 @@ document.
 ### Reverse / face-up-down page order
 - **Detection:** `output-bin-supported`[[rfc8011]](#rfc8011) entries distinguishing
   face-up vs. face-down bins, since IPP has no dedicated "reverse order"
-  attribute.
+  attribute. `face-up`/`face-down` in the bin keyword tells the Client
+  which physical stacking behavior to expect, which in turn tells the
+  Client whether it needs to send pages in forward or reverse order.
 - **Client Preview:** No — the effect is on physical stack order, not
   on-screen page content.
 - **Job Submission / Job Ticket:** `output-bin`[[rfc8011]](#rfc8011) chosen to match
-  desired stacking order.
+  the desired stacking order; on a streaming printer (one that can't
+  spool and internally reorder the whole Job), a Client targeting a
+  `face-up` bin MUST itself reorder the Document's pages before
+  transmission — last page first — since whatever page prints last ends
+  up on top of the face-up stack and needs to be the document's first
+  page for correct reading order. This reordering is Client-side
+  ("driver") logic; there is no IPP attribute that requests it directly.
 - **Expected Result:** Physical sheet order in the output tray matches
-  logical document order as viewed by the user (face-down delivery
-  typically yields correct reading order without manual re-sorting).
+  logical document order as viewed by the user — face-down delivery
+  typically yields correct reading order with pages sent in the
+  document's natural order, while face-up delivery requires the Client
+  to have sent pages in reverse order for the same result.
 
 ### Scaling / fit-to-page
 - **Detection:** `print-scaling-supported`[[jobext]](#jobext) - values: `auto`,
@@ -231,16 +262,46 @@ document.
 ## 4. Color & Image Quality
 
 ### Color vs. grayscale/monochrome
-- **Detection:** `print-color-mode-supported`[[jobext]](#jobext) - values: `color`,
-  `monochrome`, `auto`, `auto-monochrome`, `bi-level`.
+- **Detection:** `print-color-mode-supported`[[nodriver]](#nodriver) - values: `auto`,
+  `auto-monochrome`, `bi-level`, `color`, `highlight`, `monochrome`,
+  `process-bi-level`, `process-monochrome`.
 - **Client Preview:** Yes — a grayscale/bi-level render of the source
   content is a reasonable local approximation, though exact printer
   halftoning/dither will differ from the on-screen simulation.
-- **Job Submission / Job Ticket:** `print-color-mode`[[jobext]](#jobext).
+- **Job Submission / Job Ticket:** `print-color-mode`[[nodriver]](#nodriver).
 - **Expected Result:** Marking engine uses full-color or black-only
   toner/ink path accordingly; job accounting attributes
   (`job-accounting-sheets` variants) may distinguish color vs. mono page
   counts for billing.
+
+### Custom / vendor-defined color modes & preview
+- **Detection:** `print-color-mode-supported`[[nodriver]](#nodriver) MAY list
+  unregistered (vendor- or site-defined) keywords in addition to the
+  standard set, e.g. a manufacturer's proprietary "legacy color
+  compatibility" mode or an administrator-deployed "blueprint output"
+  mode; when it does, the Printer SHOULD also expose
+  `print-color-mode-icc-profiles`[[nodriver]](#nodriver) - a collection listing a
+  preview ICC profile (`profile-uri` member) for each such `print-color-mode`
+  value - plus localized labels and tooltip help via the
+  `printer-strings-uri`[[nodriver]](#nodriver) message catalog.
+- **Client Preview:** Yes, for custom modes with a profile advertised — the
+  client downloads the referenced ICC profile and can soft-proof the
+  color transformation before submission; this profile is for preview
+  only and is distinct from the profiles in `printer-icc-profiles`[[nodriver]](#nodriver),
+  which support print-time color management.
+- **Job Submission / Job Ticket:** `print-color-mode`[[nodriver]](#nodriver) set to the
+  selected (possibly vendor-defined) keyword.
+- **Expected Result:** Printer performs the color transformation
+  associated with that custom mode; each collection in
+  `print-color-mode-icc-profiles` MUST reference a unique `print-color-mode`
+  value, so the client can look up the matching preview profile for
+  whatever keyword the End User selects. A Client can also confirm this
+  ahead of submission via `Validate-Job`: if the Printer supports
+  `printer-icc-profiles`[[nodriver]](#nodriver), it MUST return
+  `profile-uri-actual`[[nodriver]](#nodriver) in the response, naming exactly which
+  ICC profile it will actually use for the submitted Job Template
+  attributes — removing any guesswork about which profile among several
+  candidates applies to this specific ticket.
 
 ### Print quality
 - **Detection:** `print-quality-supported`[[rfc8011]](#rfc8011) - values: `draft`,
@@ -252,6 +313,38 @@ document.
 - **Expected Result:** Trade-off between speed and fidelity is applied
   (dither pattern, pass count); no separate status attribute confirms
   quality applied — verified only by visual/measured output.
+
+### Extensible print quality (named quality Presets)
+- **Detection:** `job-presets-supported`[[nodriver]](#nodriver) entries carrying
+  `preset-category`[[nodriver]](#nodriver) = `print-quality`. NODRIVER §4.9 introduces
+  this specifically because the legacy `print-quality`[[rfc8011]](#rfc8011) enum
+  (`draft`/`normal`/`high`) "is not easily extensible": a Printer can
+  advertise any number of named, quality-category
+  [Presets](#presets-saved-job-attribute-bundles) instead — e.g. a
+  manufacturer's proprietary "X Magic" mode, or an administrator-deployed
+  "Eco-Draft" mode with reduced toner usage for billing purposes.
+  `print-processing-attributes-supported`[[nodriver]](#nodriver) separately lists which
+  underlying Job/Document Template attributes (e.g.
+  `print-content-optimize`, `print-darkness`, `printer-resolution`) a
+  quality Preset may bundle, so a Client can group them coherently in
+  its own UI.
+- **Client Preview:** Partial — same as Presets generally: individual
+  bundled attribute values can be previewed wherever the underlying
+  attribute supports it (e.g. `printer-resolution`), but there's no
+  dedicated rendering of "quality" itself beyond that.
+- **Job Submission / Job Ticket:** Same mechanism as
+  [Presets](#presets-saved-job-attribute-bundles) — the Client copies the
+  selected quality Preset's Job Template attributes into the ticket; the
+  legacy `print-quality` attribute remains valid and continues to work
+  in parallel for Clients that only implement the fixed 3-value enum.
+- **Expected Result:** If a Printer offers any `print-quality`-category
+  Presets, it MUST offer one for every value in `print-quality-supported`,
+  so the extensible mechanism is strictly additive rather than a
+  replacement with coverage gaps; the Printer then applies the bundled
+  settings exactly as it would for an equivalent hand-built ticket. This
+  lets a Printer expose quality levels that don't map onto
+  draft/normal/high (e.g. "Eco-Draft", "Photo Best") without a Client
+  needing a driver that already knows about them.
 
 ### Resolution
 - **Detection:** `printer-resolution-supported`[[rfc8011]](#rfc8011) - set of
@@ -348,9 +441,12 @@ document.
   manually when using a booklet finishing template, as behavior is
   undefined if they conflict.
 
-### Finishing templates (bundled presets)
+### Finishing templates
 - **Detection:** `finishing-template-supported`[[fin]](#fin) - list of named
-  presets.
+  finishing bundles. Note this is a FIN-specific mechanism scoped to
+  `finishings-col` settings only; it is distinct from the general-purpose,
+  any-attribute Presets mechanism (see [Presets](#presets-saved-job-attribute-bundles)
+  below).
 - **Client Preview:** No, in general — since the template's expanded
   attribute set is printer-defined and not disclosed to the client ahead
   of `Get-Printer-Attributes` describing it in detail, preview fidelity
@@ -411,6 +507,50 @@ document.
   `pending`/`processing` at the resolved time or upon explicit
   `Release-Job`.
 
+### Job error-handling behavior
+- **Detection:** `job-error-action-supported`[[nodriver]](#nodriver) - keyword set:
+  `abort-job`, `cancel-job`, `continue-job`, `suspend-job` - and
+  `job-error-action-default`[[nodriver]](#nodriver) for the value used if the Client
+  omits the attribute.
+- **Client Preview:** No — a queue/processing policy with no visual
+  manifestation.
+- **Job Submission / Job Ticket:** `job-error-action`[[nodriver]](#nodriver).
+- **Expected Result:** When the Printer hits a Job or Document
+  processing error (e.g. missing resource, out-of-memory), it takes the
+  requested action: `abort-job` stops and moves the Job to `aborted`
+  (`job-state-reasons` includes `aborted-by-system`); `cancel-job` stops
+  as if a `Cancel-Job` request had been received
+  (`job-canceled-by-user`); `continue-job` skips to the next Document or
+  completes the Job if it was the last one; `suspend-job` stops and
+  moves the Job to `processing-stopped` as if `Suspend-Current-Job` had
+  been received (`job-suspended-by-user`).
+
+### Presets (saved job attribute bundles)
+- **Detection:** `job-presets-supported`[[nodriver]](#nodriver) - collection listing
+  the Printer's named Presets. Each collection carries a REQUIRED
+  `preset-name` member, a RECOMMENDED `preset-category` member (`feature`,
+  `print-quality`, or `site`), and one or more Job Template attributes and
+  values the Preset applies. Unlike [Finishing templates](#finishing-templates),
+  a Preset can bundle *any* Job Template attributes, not just
+  `finishings-col` settings.
+- **Client Preview:** Partial — the client can preview the individual
+  Job Template attribute values contained in the Preset using whatever
+  preview support exists for each underlying attribute (media, sides,
+  print-quality, etc.); there is no dedicated preview for the Preset as a
+  whole.
+- **Job Submission / Job Ticket:** No dedicated submission attribute —
+  the Client copies all Job Template attributes and values from the
+  selected Preset directly into the Job Ticket (including member
+  attributes the Client doesn't natively support) before submission.
+- **Expected Result:** Printer processes the resulting Job Ticket exactly
+  as it would an equivalent hand-built one; the copied attribute values
+  MUST NOT conflict with one another per `job-constraints-supported`, and
+  a Printer supporting a 'print-quality' Preset category MUST provide one
+  such Preset for each value in `print-quality-supported`. See
+  [Extensible print quality](#extensible-print-quality-named-quality-presets)
+  for that category's specific role as a replacement for the
+  non-extensible legacy `print-quality` enum.
+
 ---
 
 ## 7. Output & Delivery
@@ -443,7 +583,7 @@ document.
 
 ---
 
-## 8. Security, Accounting & Authorization
+## 8. Release Printing & Document Security
 
 ### PIN Printing (Legacy Push Release Printing)
 - **Detection:** `job-password-supported`[[epx]](#epx) - Printer Description
@@ -487,46 +627,67 @@ document.
   processing proceeds.
 
 
-### Job accounting / cost tracking
+### Printing password-protected documents
+- **Detection:** `document-password-supported`[[nodriver]](#nodriver) - integer giving
+  the maximum accepted password length; REQUIRED if the Printer lists
+  `application/pdf` in `document-format-supported`. Distinct from the
+  `job-password`[[epx]](#epx) release-printing PIN above: this password unlocks the
+  submitted document's own content-level protection (e.g. an
+  encrypted PDF), not the Printer's release queue.
+- **Client Preview:** N/A — a Client's own document renderer may show a
+  preview once it has the password locally, but there is no IPP-level
+  preview mechanism for a locked document's contents.
+- **Job Submission / Job Ticket:** `document-password`[[nodriver]](#nodriver) operation
+  attribute (unencrypted passphrase, OAuth token, or similar) supplied
+  with `Print-Job`, `Print-URI`, `Send-Document`, or `Send-URI`; Client
+  and Printer MUST negotiate TLS before this attribute is sent or
+  accepted.
+- **Expected Result:** Printer uses the supplied value to unlock the
+  protected document before processing. A missing or incorrect password
+  returns `client-error-document-password-error`[[nodriver]](#nodriver) (0x418) and
+  adds `document-password-error` to `job-state-reasons`/`document-state-reasons`[[nodriver]](#nodriver);
+  a password that unlocks the document but doesn't grant print
+  permission returns `client-error-document-permission-error`[[nodriver]](#nodriver)
+  (0x419) with reason keyword `document-permission-error`. Detected
+  embedded security issues (virus, trojan, other malicious content)
+  return `client-error-document-security-error`[[nodriver]](#nodriver) (0x41A) with
+  reason `document-security-error`, and unprintable content (file size,
+  format version, complexity) returns
+  `client-error-document-unprintable-error`[[nodriver]](#nodriver) (0x41B) with
+  reason `document-unprintable-error`; for these last two, implementation
+  or site policy decides whether the Printer aborts the whole Job or
+  prints the unaffected Documents and marks the Job `completed-with-errors`.
+
+### Job Account
 - **Detection:** `job-account-id-supported`, `job-account-type-supported`,
   `job-accounting-user-id-supported`[[jobext]](#jobext) - booleans indicating the
-  printer will record/enforce these.
+  Printer will record/enforce these. This is the informal
+  Job-to-account/user association mechanism only — distinct from the
+  broader "Job Accounting" question of what happens to that data once
+  recorded (see note below).
 - **Client Preview:** No — metadata-only feature, though a client can
   usefully show an estimated cost/page-count summary derived from other
   already-previewable attributes (copies, sides, color mode).
 - **Job Submission / Job Ticket:** `job-account-id`, `job-account-type`,
-  `job-accounting-sheets`[[jobext]](#jobext) (collection).
-- **Expected Result:** Printer associates the job with the supplied account
-  for reporting/billing; may reject the job with
+  `job-accounting-user-id`[[jobext]](#jobext).
+- **Expected Result:** Printer associates the job with the supplied
+  account/type/user (e.g. a cost-center code typed at the device or
+  print dialog) for reporting/billing; may reject the job with
   `client-error-not-authorized` if the account is invalid/over quota
   (implementation-specific, not standardized in core IPP).
-
-### Access control (who can print)
-- **Detection:** `requesting-user-name-allowed` /
-  `requesting-user-name-denied`[[rfc8011]](#rfc8011) - Printer Description ACL
-  attributes - and `uri-authentication-supported`[[rfc8011]](#rfc8011) - e.g. `basic`,
-  `digest`, `certificate`, `negotiate`.
-- **Client Preview:** N/A — access control, not a page/output feature.
-- **Job Submission / Job Ticket:** `requesting-user-name`[[rfc8011]](#rfc8011)
-  operation attribute, authenticated per the negotiated HTTP/TLS auth
-  scheme.
-- **Expected Result:** Requests from disallowed users are rejected with
-  `client-error-not-authorized`; allowed users proceed normally.
-
-### Encryption in transit
-- **Detection:** `uri-security-supported`[[rfc8011]](#rfc8011) - values: `none`,
-  `tls` - `printer-uri-supported` listing `ipps://` endpoints.
-- **Client Preview:** N/A — transport-layer concern, not a print-output
-  feature.
-- **Job Submission / Job Ticket:** N/A — negotiated at transport layer
-  (TLS handshake), not via a Job Template attribute.
-- **Expected Result:** All IPP operation traffic for the job is encrypted;
-  a printer requiring TLS should reject plaintext `ipp://` connections at
-  the transport level before any IPP semantics are evaluated.
+- **Note — gap:** Beyond this association, IPP's actual "Job Accounting"
+  story (the Job Description attributes — `job-accounting-sheets`[[jobext]](#jobext)
+  and similar — that a Printer creates/maintains for a completed Job, and
+  for how long) is thinner than the feature name suggests. There's no
+  attribute we're aware of governing how long a Printer must retain a
+  Job's accounting data before it becomes unretrievable, and no
+  attribute reporting per-colorant quantity consumed by a Job (only
+  page/sheet counts) — both look like real gaps worth raising with PWG
+  rather than documented, testable behavior today.
 
 ---
 
-## 9. Notifications & Status
+## 9. Status & Job Control
 
 ### Printer status
 - **Detection:** N/A (baseline) — read via `Get-Printer-Attributes`:
@@ -550,18 +711,37 @@ document.
   `printer-state-reasons` (e.g. `marker-supply-low`,
   `marker-supply-empty`).
 
-### Event notifications (subscriptions)
-- **Detection:** `notify-events-supported`, `notify-pull-method-supported`,
-  `notify-schemes-supported`[[rfc3995]](#rfc3995).
-- **Client Preview:** N/A — asynchronous status mechanism, not a preview
-  concern.
-- **Job Submission / Job Ticket:** `Create-Printer-Subscription` /
-  `Create-Job-Subscription`[[rfc3995]](#rfc3995) with `notify-events` (e.g.
-  `job-completed`, `printer-state-changed`) and a delivery method
-  (`notify-recipient-uri` or polling via `Get-Notifications`).
-- **Expected Result:** Subscribing client receives (or can poll for) event
-  notifications matching the requested event set until the subscription
-  expires (`notify-lease-duration`) or is canceled.
+### Tray/bin status detail
+- **Detection:** `printer-input-tray`[[nodriver]](#nodriver) / `printer-output-tray`[[nodriver]](#nodriver)
+  - 1setOf structured key/value strings, one per tray, encoding `level`,
+  `maxcapacity`, `mediafeed`/`mediaxfeed` dimensions, `name`, `status`,
+  `type`, and (where the Printer can sense it) `mediacolor`,
+  `medianame`, `mediatype`, `mediaweight`. Cardinality matches
+  `media-source-supported`[[jobext]](#jobext) - the i-th tray status corresponds to
+  the i-th tray keyword.
+- **Client Preview:** No — status display, not an output preview.
+- **Job Submission / Job Ticket:** N/A — read-only.
+- **Expected Result:** Client can show live per-tray fill level and
+  currently-loaded media (e.g. "Tray 2: 45% full, Letter Plain") beyond
+  the static capability lists in `media-source-supported` /
+  `media-col-database`[[jobext]](#jobext); a tray reported empty or jammed should
+  also be reflected in the corresponding `printer-state-reasons`.
+
+### Identify this printer
+- **Detection:** `identify-actions-supported`[[nodriver]](#nodriver) - keywords `display`,
+  `flash`, `sound`, `speak`; a Printer that is a Physical Device MUST
+  implement the `Identify-Printer`[[nodriver]](#nodriver) operation.
+- **Client Preview:** N/A — a physical/audible action at the device,
+  not a print-output preview.
+- **Job Submission / Job Ticket:** N/A — not a Job operation. Client
+  issues `Identify-Printer`[[nodriver]](#nodriver) directly, optionally supplying
+  `identify-actions`[[nodriver]](#nodriver) (a subset of the supported actions) and a
+  `message` for the `display`/`speak` actions.
+- **Expected Result:** Printer performs the requested identification —
+  flashing lights, sounding, or displaying/speaking a message on its
+  console — so the End User can confirm which physical device they're
+  interacting with; the Printer MAY reject the request if it isn't from
+  an authenticated user.
 
 ### Cancel Job
 - **Detection:** No `-supported` gate — always available per
@@ -610,80 +790,199 @@ document.
 
 ---
 
-## 10. Driverless Discovery & Capability Negotiation (IPP Everywhere-specific)
+## 10. Printer Discovery & Selection (IPP Everywhere-specific)
 
-### Capability discovery
-- **Detection:** `Get-Printer-Attributes`[[rfc8011]](#rfc8011) with no/empty
-  `requested-attributes` (or explicit list) returns the full set of
-  `*-supported`/`*-default` pairs describing the device's capabilities.
-- **Client Preview:** N/A — this is the data source that enables preview
-  for other features, not itself a previewable feature.
-- **Job Submission / Job Ticket:** N/A — this operation IS the detection
-  mechanism other features depend on.
-- **Expected Result:** Client builds a capability model entirely from
-  returned attributes with no vendor driver; any Job Template attribute
-  the client later submits should have been advertised as supported first.
+### Select printer by geo-location
+- **Detection:** `printer-geo-location`[[nodriver]](#nodriver) - a `geo:` URI, or the
+  `unknown` out-of-band value if the location hasn't been configured.
+- **Client Preview:** N/A — a discovery/selection aid, not a
+  print-output feature.
+- **Job Submission / Job Ticket:** N/A — a read-only discovery
+  attribute for the common case; if the Printer supports changing it,
+  it MUST list `printer-geo-location` in
+  `printer-settable-attributes-supported`[[rfc3380]](#rfc3380), and the Client uses
+  `Set-Printer-Attributes`[[rfc3380]](#rfc3380) to set it — a Printer-level
+  configuration action, not a per-job one.
+- **Expected Result:** Client can sort, filter, or display candidate
+  printers by physical proximity (e.g. nearest first) before
+  submission; a Printer with no configured location reports `unknown`
+  rather than a misleading default.
 
-### DNS-SD advertisement
-- **Detection:** mDNS/DNS-SD TXT record fields (e.g. `rp`, `adminurl`,
-  `pdl`, `note`, `UUID`)[[ippeve]](#ippeve) mirror a subset of IPP attributes
-  (`document-format-supported`, `printer-uuid`) for pre-connection
-  discovery without an IPP round-trip.
-- **Client Preview:** N/A — discovery mechanism, not a print-output
+### Filter printers by kind
+- **Detection:** `printer-kind`[[nodriver]](#nodriver) - standard keywords (`document`,
+  `photo`, `label`, `envelope`, `disc`, `postcard`, `receipt`, `roll`,
+  `large-format`) or site-/vendor-defined name values - together with
+  `ipp-features-supported`[[nodriver]](#nodriver), which lists coarser IPP
+  extension-feature flags (`document-object`, `page-overrides`,
+  `production`, `subscription-object`); NODRIVER groups these two
+  attributes together as the mechanism for a Printer to "declare
+  support for high-level features and capabilities" that a Client can
+  filter discovery results on. Before any IPP round trip, the same
+  filtering can also be driven by the DNS-SD/mDNS TXT record's `kind`
+  key - a comma-separated list mirroring the `printer-kind` keyword
+  values, advertised alongside the Printer's other discovery TXT
+  fields[[ippeve]](#ippeve); this specific key isn't defined in NODRIVER itself and
+  hasn't been verified against a locally available copy of the Bonjour
+  Printing Specification / IPP Everywhere, so treat the exact key name
+  as indicative rather than normative.
+- **Client Preview:** N/A — a discovery/selection aid, not a
+  print-output feature.
+- **Job Submission / Job Ticket:** N/A — a read-only discovery
+  attribute (client-settable the same way as `printer-geo-location`
+  above, if listed in `printer-settable-attributes-supported`[[rfc3380]](#rfc3380)).
+- **Expected Result:** Client can show only printers matching the task
+  at hand (e.g. hide plain document printers when the End User is
+  printing a photo or a shipping label) without inspecting low-level
+  media/finishing attributes to infer capability itself; when filtering
+  from DNS-SD browse results alone, the Client can narrow the list
+  before ever issuing `Get-Printer-Attributes`.
+
+### Printer resident icons
+- **Detection:** `printer-icons`[[nodriver]](#nodriver) - REQUIRED if supported;
+  `https`/`http` URIs to RGBA PNG images, in 48x48, 128x128, and/or
+  512x512 pixel squares, depicting the physical printer.
+- **Client Preview:** N/A — a printer-selection affordance, not a
+  print-output preview.
+- **Job Submission / Job Ticket:** N/A.
+- **Expected Result:** Client renders the Printer's own icon in a
+  printer-picker UI instead of a generic placeholder; all listed images
+  MUST share the same visual perspective, and if the Printer supplies
+  only one image it MUST be 128x128.
+
+---
+
+## 11. Invisible / Facilitator Features
+
+These attributes exist to support administrators, fleet-management
+tooling, or background access/transport security — not as a
+directly-chosen print-dialog option or an independently observable
+print-time behavior. They're tracked here for completeness (and because
+some, like Access control or Encryption in transit, still gate whether a
+print attempt succeeds at all) but are lower priority for end-user
+functional testing than Sections 1–10.
+
+### Media weight / thickness
+- **Detection:** `media-col-database`[[jobext]](#jobext) entries include
+  `media-weight-metric` alongside size/type/source.
+- **Client Preview:** No — purely a physical/engine setting with no
+  rendering surface.
+- **Job Submission / Job Ticket:** `media-col`[[jobext]](#jobext)
+  (`media-weight-metric` member), generally bundled with `media-type` since
+  weight is rarely set independently.
+- **Expected Result:** Printer selects appropriate fuser/feed path settings;
+  no dedicated top-level `*-supported` attribute exists, so support is
+  inferred from `media-col-database` entries only — in practice this
+  shows up, if at all, as an admin-configured site-specific media type in
+  a management console rather than a Client-facing control.
+
+### Storing Presets to the Printer
+- **Detection:** `printer-settable-attributes-supported`[[rfc3380]](#rfc3380)
+  includes `job-presets-supported` as one of its values, indicating the
+  Printer allows a Client to add or update Presets remotely via
+  `Set-Printer-Attributes`[[rfc3380]](#rfc3380); if `job-presets-supported` is
+  absent from this list, the Printer's Presets are read-only from the
+  Client's perspective (e.g. manufacturer- or administrator-deployed
+  only, per the use cases in [[nodriver]](#nodriver)). This sits between a print-dialog
+  feature and a management/administration action, since it changes what
+  every Client sees, not just the one making the change.
+- **Client Preview:** No — this is a management action on the Printer
+  object itself, not a Job; any preview of the resulting Preset's effect
+  is the same partial, per-attribute preview described under
+  [Presets](#presets-saved-job-attribute-bundles).
+- **Job Submission / Job Ticket:** N/A — not a Job Template attribute at
+  all. Instead, the Client issues a `Set-Printer-Attributes`[[rfc3380]](#rfc3380)
+  request supplying the complete desired `job-presets-supported` value
+  (per RFC 3380, a 1setOf attribute's supplied values replace the
+  attribute's entire prior value, so the Client MUST include existing
+  Presets it wants to keep alongside the new/changed one).
+- **Expected Result:** If every supplied collection validates — the
+  attribute is listed in `printer-settable-attributes-supported`, and
+  none of its Job Template attribute/value combinations conflict per
+  `job-constraints-supported`[[nodriver]](#nodriver) — the Printer atomically
+  replaces its `job-presets-supported` value, and the new/updated Preset
+  becomes visible to all Clients on their next `Get-Printer-Attributes`.
+  Otherwise the Printer MUST reject the entire request (no partial
+  update) with the appropriate client error, e.g.
+  `client-error-attributes-not-settable` if `job-presets-supported` isn't
+  Client-settable, or a conflicting-attributes error if a supplied
+  Preset's values are mutually exclusive.
+
+### Access control (who can print)
+- **Detection:** `requesting-user-name-allowed` /
+  `requesting-user-name-denied`[[rfc8011]](#rfc8011) - Printer Description ACL
+  attributes - and `uri-authentication-supported`[[rfc8011]](#rfc8011) - e.g. `basic`,
+  `digest`, `certificate`, `negotiate`. `requesting-user-uri-supported`[[nodriver]](#nodriver)
+  (Printers MUST supply `true`) and `requesting-user-uri-schemes-supported`[[nodriver]](#nodriver)
+  (e.g. `mailto`, `urn`) indicate the Printer also accepts a stable
+  per-user identity URI alongside the plain `requesting-user-name`.
+- **Client Preview:** N/A — access control, not a page/output feature.
+- **Job Submission / Job Ticket:** `requesting-user-name`[[rfc8011]](#rfc8011)
+  operation attribute, authenticated per the negotiated HTTP/TLS auth
+  scheme, optionally supplemented by `requesting-user-uri`[[nodriver]](#nodriver) - a
+  URI (e.g. a `urn:` UUID or `mailto:` address) that uniquely identifies
+  the requesting user, since `requesting-user-name` values are often
+  not unique (e.g. multiple "John Doe"s).
+- **Expected Result:** Requests from disallowed users are rejected with
+  `client-error-not-authorized`; allowed users proceed normally. The
+  Printer sets `job-originating-user-uri`[[nodriver]](#nodriver) (or
+  `notify-subscriber-user-uri`[[nodriver]](#nodriver) for a subscription) to the most
+  authenticated URI it can obtain from its own authentication service,
+  falling back to the Client-supplied `requesting-user-uri` only when no
+  authenticated URI is available.
+
+### Encryption in transit
+- **Detection:** `uri-security-supported`[[rfc8011]](#rfc8011) - values: `none`,
+  `tls` - `printer-uri-supported` listing `ipps://` endpoints.
+- **Client Preview:** N/A — transport-layer concern, not a print-output
   feature.
-- **Job Submission / Job Ticket:** N/A — advertisement is printer-initiated.
-- **Expected Result:** Client can shortlist candidate printers via
-  DNS-SD/Bonjour browsing before issuing any IPP request; TXT record values
-  must stay consistent with what `Get-Printer-Attributes` subsequently
-  reports.
+- **Job Submission / Job Ticket:** N/A — negotiated at transport layer
+  (TLS handshake), not via a Job Template attribute.
+- **Expected Result:** All IPP operation traffic for the job is encrypted;
+  a printer requiring TLS should reject plaintext `ipp://` connections at
+  the transport level before any IPP semantics are evaluated.
 
-### Job ticket validation
-- **Detection:** N/A — exercised directly.
-- **Client Preview:** No — `Validate-Job` deliberately omits document
-  data, so it validates the attribute combination, not visual output; it
-  complements (but does not itself produce) a rendered preview.
-- **Job Submission / Job Ticket:** `Validate-Job`[[rfc8011]](#rfc8011) operation with
-  the full candidate set of Job Template attributes, without transmitting
-  document data.
-- **Expected Result:** Printer returns success (ticket is fully supported
-  in combination) or a list of unsupported/conflicting attributes in the
-  unsupported-attributes group, letting the client correct the ticket
-  before spooling real data.
+### Firmware/version reporting
+- **Detection:** `printer-firmware-name`[[nodriver]](#nodriver) - 1setOf name, one per
+  firmware component - gates parallel, same-cardinality arrays
+  `printer-firmware-version`[[nodriver]](#nodriver), `printer-firmware-string-version`[[nodriver]](#nodriver),
+  and `printer-firmware-patches`[[nodriver]](#nodriver), indexed together (the i-th
+  value of each describes the same component).
+- **Client Preview:** N/A — device information display only, though it
+  can reasonably share UI space with [Supply levels](#supply-levels) in a
+  printer status app or print dialog.
+- **Job Submission / Job Ticket:** N/A — read-only.
+- **Expected Result:** Client or administrator can display or log the
+  exact firmware component names, versions, and applied patches for
+  support and fleet-management purposes; has no protocol-level effect
+  on Job processing. The forthcoming IPP Firmware Update Extensions v1.0
+  is expected to add the operations/attributes needed for a Client to
+  actually check for, describe, and install new firmware — this entry
+  covers reporting only, not that update workflow.
 
-### Constraint resolution between attributes
-- **Detection:** `job-constraints-supported` and
-  `job-resolvers-supported`[[nodriver]](#nodriver) describe attribute combinations
-  that are mutually exclusive or require resolution, and named resolver
-  profiles.
-- **Client Preview:** No — a logic/validation layer; any visual effect it
-  produces is only through whichever underlying feature (media, finishing,
-  etc.) ends up selected after resolution.
-- **Job Submission / Job Ticket:** `job-resolvers-col`[[nodriver]](#nodriver)
-  referencing a resolver name for the detected conflict, or the client
-  pre-resolves the conflicting attributes itself before submission.
-- **Expected Result:** Printer either applies the named resolver
-  automatically or rejects the ticket with the specific conflicting
-  attributes identified, avoiding ambiguous/undefined combinations (e.g.
-  staple finishing on a media size too small for the stapler).
-
-### IPP Everywhere conformance signaling
-- **Detection:** `ipp-features-supported`[[nodriver]](#nodriver) includes the keyword
-  `ipp-everywhere`; combined with mandatory baseline attributes (e.g.
-  `document-format-supported` including `image/pwg-raster` or `image/urf`,
-  `media-col-database`) required for certification[[ippeve]](#ippeve).
-- **Client Preview:** N/A — conformance metadata, not a print-output
-  feature.
-- **Job Submission / Job Ticket:** N/A — informational/self-declaration by
-  the printer.
-- **Expected Result:** Client can trust that the mandatory-to-implement
-  IPP Everywhere attribute/operation baseline is present without needing
-  printer-specific fallback logic.
+### Event notifications (subscriptions)
+- **Detection:** `notify-events-supported`, `notify-pull-method-supported`,
+  `notify-schemes-supported`[[rfc3995]](#rfc3995).
+- **Client Preview:** N/A — asynchronous status mechanism, not a preview
+  concern.
+- **Job Submission / Job Ticket:** `Create-Printer-Subscription` /
+  `Create-Job-Subscription`[[rfc3995]](#rfc3995) with `notify-events` (e.g.
+  `job-completed`, `printer-state-changed`) and a delivery method
+  (`notify-recipient-uri` or polling via `Get-Notifications`).
+- **Expected Result:** Subscribing client receives (or can poll for) event
+  notifications matching the requested event set until the subscription
+  expires (`notify-lease-duration`) or is canceled. This is the transport
+  underneath status displays like [Printer status](#printer-status) and
+  [Job status monitoring](#job-status-monitoring); those entries cover
+  what the End User actually sees, this one covers how the Client gets
+  told about it asynchronously instead of only by polling.
 
 ---
 
 ## References
 
 <a id="rfc8011"></a>**[rfc8011]** RFC 8011, *Internet Printing Protocol/1.1: Model and Semantics* — https://www.rfc-editor.org/info/rfc8011/
+
+<a id="rfc3380"></a>**[rfc3380]** RFC 3380, *Internet Printing Protocol (IPP): Job and Printer Set Operations* — https://www.rfc-editor.org/info/rfc3380/
 
 <a id="fin"></a>**[fin]** PWG 5100.1-2022, *IPP Finishings 3.0* (FIN) - https://ftp.pwg.org/pub/pwg/candidates/cs-ippfinishings30-20220527-5100.1.pdf
 
