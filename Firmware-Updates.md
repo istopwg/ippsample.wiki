@@ -68,7 +68,7 @@ Smith also noticed we do not have a "printer-state-reasons" or "system-state-rea
 Proposed Changes to FWUPDATE
 ----------------------------
 
-## First Revision
+### First Revision
 
 For FWUPDATE, simplify the "printer-state-reasons" keywords to the following list:
 
@@ -95,7 +95,7 @@ This uses a common "firmware-update" prefix instead of "new-firmware-update" and
 
 Also add a "printer-new-firmware-restart-time (integer(0:MAX))" Printer Status attribute that provides the estimated number of seconds that the Printer will be inaccessible when installing/activating new firmware.
 
-## Second Revision
+### Second Revision
 
 From state diagram analysis, firmware update states occur in three groups, "pre-update", "in-update", and "post-update". The list can be simplified to the following:
 
