@@ -68,6 +68,8 @@ Smith also noticed we do not have a "printer-state-reasons" or "system-state-rea
 Proposed Changes to FWUPDATE
 ----------------------------
 
+## First Revision
+
 For FWUPDATE, simplify the "printer-state-reasons" keywords to the following list:
 
 - 'firmware-repository-access-error': Unable to access the configured firmware repository (permissions/server-side issue)
@@ -93,6 +95,104 @@ This uses a common "firmware-update" prefix instead of "new-firmware-update" and
 
 Also add a "printer-new-firmware-restart-time (integer(0:MAX))" Printer Status attribute that provides the estimated number of seconds that the Printer will be inaccessible when installing/activating new firmware.
 
+## Second Revision
+
+From state diagram analysis, firmware update states occur in three groups, "pre-update", "in-update", and "post-update". The list can be simplified to the following:
+
+- 'firmware-update-available': New firmware is available (sticky as long as there is new firmware available)
+- 'firmware-update-pending': A firmware update has been scheduled and/or requested (sticky until processing, successful, or failed)
+- 'firmware-update-processing': The Printer has started doing the firmware update (sticky until successful or failed)
+  - 'firmware-update-acquiring': The Printer is acquiring new firmware
+  - 'firmware-update-validating': The Printer is validating new firmware
+  - 'firmware-update-installing': The Printer is installing new firmware
+  - 'firmware-update-activating': The Printer is activating new firmware
+  - 'firmware-update-aborting': Aborting a firmware update (vs. 'cleanup-in-progress')
+- 'firmware-update-failed'/'firmware-update-aborted': The most recent firmware update failed
+- 'firmware-update-successful/'firmware-update-completed'': The most recent firmware update succeeded
+
+The sub-states for 'firmware-update-processing' can be RECOMMENDED or CONDITIONALLY REQUIRED, so that printers that don't implement some of the substates can leave them out. The aborted/completed naming is Job-inspired.
+
+We can drop 'firmware-update-delay-until-specified' as we have the Printer Status attribute providing the value anyways.
+
+Separately there is:
+
+- 'restarting': The Printer is restarting
+
+which often is needed for firmware updates (sometimes multiple times) but is also used in other IPP situations (e.g. Restart-Printer operations). It can be RECOMMENDED or CONDITIONALLY REQUIRED so that printers that don't need it don't need to support it. 
+
+Mermaid state diagram:
+
+```mermaid
+
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'trebuchet ms, verdana, arial, sans-serif',
+    'primaryColor': '#d5e681',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#5499C7',
+    'lineColor': '#c7545a',
+    'stateBkg': '#ffffff',
+    'stateBorder': '#5499C7'
+  },
+  'state': {'htmlLabels': false},
+  'flowchart': {'htmlLabels': false}
+}}%%
+stateDiagram-v2
+    state "Firmware Update Available" as Available
+    Available : 'firmware-update-available'
+
+    state "Firmware Update Pending" as Pending
+    Pending : 'firmware-update-pending'
+
+    state "Firmware Update In Progress ('firmware-update-processing')" as InProgress {
+        state "Acquisition Phase" as Acquisition
+        Acquisition : 'firmware-update-acquiring'
+
+        state "Validation Phase" as Validation
+        Validation : 'firmware-update-validating'
+
+        state "Installation Phase" as Installation
+        Installation : 'firmware-update-installing'
+
+        state "Activation Phase" as Activation
+        Activation : 'firmware-update-activating'
+
+        state "Cleanup Phase" as Cleanup
+        Cleanup : 'firmware-update-aborting'
+
+        state "Printer Restarting" as Restarting
+        Restarting : 'restarting'
+
+        Acquisition --> Validation
+        Acquisition --> Cleanup
+        Validation --> Installation
+        Validation --> Cleanup
+        Installation --> Activation
+        Installation --> Cleanup
+        Activation --> Cleanup
+        Activation --> Restarting
+    }
+
+    state "Firmware Update Aborted" as Aborted
+    Aborted : 'firmware-update-aborted'
+
+    state "Firmware Update Completed" as Completed
+    Completed : 'firmware-update-completed'
+
+    Available --> Pending
+    Pending --> InProgress
+    Cleanup --> Aborted
+    Activation --> Completed: .
+    Restarting --> Completed
+
+    classDef normal fill:#d5e681,stroke:#5499C7,color:#1B2631
+    classDef error fill:#c7545a,stroke:#CA6F1E,color:#ffffff
+
+    class Available,Pending,Acquisition,Validation,Installation,Activation,Restarting,Completed normal
+    class Cleanup,Aborted error
+
+```
 
 Proposed Changes to SYSTEM
 --------------------------
