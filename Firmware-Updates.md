@@ -103,9 +103,13 @@ From state diagram analysis, firmware update states occur in three groups, "pre-
 - 'firmware-update-pending': A firmware update has been scheduled and/or requested (sticky until processing, successful, or failed)
 - 'firmware-update-processing': The Printer has started doing the firmware update (sticky until successful or failed)
   - 'firmware-update-acquiring': The Printer is acquiring new firmware
+  - 'firmware-update-acquisition-failed': The Printer failed to acquire new firmware
   - 'firmware-update-validating': The Printer is validating new firmware
+  - 'firmware-update-validation-failed': The Printer failed to validate new firmware
   - 'firmware-update-installing': The Printer is installing new firmware
+  - 'firmware-update-installation-failed': The Printer failed to install new firmware
   - 'firmware-update-activating': The Printer is activating new firmware
+  - 'firmware-update-activation-failed': The Printer failed to activate new firmware
   - 'firmware-update-aborting': Aborting a firmware update (vs. 'cleanup-in-progress')
 - 'firmware-update-failed'/'firmware-update-aborted': The most recent firmware update failed
 - 'firmware-update-successful/'firmware-update-completed'': The most recent firmware update succeeded
@@ -158,20 +162,39 @@ stateDiagram-v2
         state "Activation Phase" as Activation
         Activation : 'firmware-update-activating'
 
+        state "Acquisition Failed" as AcquisitionFailed
+        AcquisitionFailed : 'firmware-update-acquisition-failed'
+
+        state "Validation Failed" as ValidationFailed
+        ValidationFailed : 'firmware-update-validation-failed'
+
+        state "Installation Failed" as InstallationFailed
+        InstallationFailed : 'firmware-update-installation-failed'
+
+        state "Activation Failed" as ActivationFailed
+        ActivationFailed : 'firmware-update-activation-failed'
+
         state "Cleanup Phase" as Cleanup
         Cleanup : 'firmware-update-aborting'
 
         state "Printer Restarting" as Restarting
         Restarting : 'restarting'
 
-        Acquisition --> Validation
-        Acquisition --> Cleanup
-        Validation --> Installation
-        Validation --> Cleanup
-        Installation --> Activation
-        Installation --> Cleanup
-        Activation --> Cleanup
-        Activation --> Restarting
+        Acquisition        --> Validation
+        Acquisition        --> AcquisitionFailed
+        AcquisitionFailed  --> Cleanup
+
+        Validation         --> Installation
+        Validation         --> ValidationFailed
+        ValidationFailed   --> Cleanup
+
+        Installation       --> Activation
+        Installation       --> InstallationFailed
+        InstallationFailed --> Cleanup
+
+        Activation         --> Restarting
+        Activation         --> ActivationFailed
+        ActivationFailed   --> Cleanup
     }
 
     state "Firmware Update Aborted" as Aborted
