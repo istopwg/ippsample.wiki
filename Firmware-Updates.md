@@ -99,6 +99,8 @@ Also add a "printer-new-firmware-restart-time (integer(0:MAX))" Printer Status a
 
 From state diagram analysis, firmware update states occur in three groups, "pre-update", "in-update", and "post-update". The list can be simplified to the following:
 
+- 'firmware-repository-access-error': Unable to access the configured firmware repository (permissions/server-side issue)
+- 'firmware-repository-unreachable': Unable to connect to the configured firmware repository
 - 'firmware-update-available': New firmware is available (sticky as long as there is new firmware available)
 - 'firmware-update-pending': A firmware update has been scheduled and/or requested (sticky until processing, successful, or failed)
 - 'firmware-update-processing': The Printer has started doing the firmware update (sticky until successful or failed)
