@@ -153,16 +153,16 @@ stateDiagram-v2
 
     state "Firmware Update In Progress ('firmware-update-processing')" as InProgress {
         state "Acquisition Phase" as Acquisition
-        Acquisition : 'firmware-update-acquiring'
+        Acquisition : 'firmware-update-acquisition'
 
         state "Validation Phase" as Validation
-        Validation : 'firmware-update-validating'
+        Validation : 'firmware-update-validation'
 
         state "Installation Phase" as Installation
-        Installation : 'firmware-update-installing'
+        Installation : 'firmware-update-installation'
 
         state "Activation Phase" as Activation
-        Activation : 'firmware-update-activating'
+        Activation : 'firmware-update-activation'
 
         state "Acquisition Failed" as AcquisitionFailed
         AcquisitionFailed : 'firmware-update-acquisition-failed'
@@ -176,27 +176,27 @@ stateDiagram-v2
         state "Activation Failed" as ActivationFailed
         ActivationFailed : 'firmware-update-activation-failed'
 
-        state "Cleanup Phase" as Cleanup
-        Cleanup : 'firmware-update-aborting'
+        state "Aborting Phase" as Aborting
+        Aborting : 'firmware-update-aborting'
 
         state "Printer Restarting" as Restarting
         Restarting : 'restarting'
 
         Acquisition        --> Validation
         Acquisition        --> AcquisitionFailed
-        AcquisitionFailed  --> Cleanup
+        AcquisitionFailed  --> Aborting
 
         Validation         --> Installation
         Validation         --> ValidationFailed
-        ValidationFailed   --> Cleanup
+        ValidationFailed   --> Aborting
 
         Installation       --> Activation
         Installation       --> InstallationFailed
-        InstallationFailed --> Cleanup
+        InstallationFailed --> Aborting
 
         Activation         --> Restarting
         Activation         --> ActivationFailed
-        ActivationFailed   --> Cleanup
+        ActivationFailed   --> Aborting
     }
 
     state "Firmware Update Aborted" as Aborted
@@ -207,7 +207,7 @@ stateDiagram-v2
 
     Available --> Pending
     Pending --> InProgress
-    Cleanup --> Aborted
+    Aborting --> Aborted
     Activation --> Completed: .
     Restarting --> Completed
 
