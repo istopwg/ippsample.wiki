@@ -104,17 +104,17 @@ From state diagram analysis, firmware update states occur in three groups, "pre-
 - 'firmware-update-available': New firmware is available (sticky as long as there is new firmware available)
 - 'firmware-update-pending': A firmware update has been scheduled and/or requested (sticky until processing, successful, or failed)
 - 'firmware-update-processing': The Printer has started doing the firmware update (sticky until successful or failed)
-  - 'firmware-update-acquiring': The Printer is acquiring new firmware
+  - 'firmware-update-acquisition': The Printer is acquiring new firmware
   - 'firmware-update-acquisition-failed': The Printer failed to acquire new firmware
-  - 'firmware-update-validating': The Printer is validating new firmware
+  - 'firmware-update-validation': The Printer is validating new firmware
   - 'firmware-update-validation-failed': The Printer failed to validate new firmware
-  - 'firmware-update-installing': The Printer is installing new firmware
+  - 'firmware-update-installation': The Printer is installing new firmware
   - 'firmware-update-installation-failed': The Printer failed to install new firmware
-  - 'firmware-update-activating': The Printer is activating new firmware
+  - 'firmware-update-activation': The Printer is activating new firmware
   - 'firmware-update-activation-failed': The Printer failed to activate new firmware
   - 'firmware-update-aborting': Aborting a firmware update (vs. 'cleanup-in-progress')
-- 'firmware-update-failed'/'firmware-update-aborted': The most recent firmware update failed
-- 'firmware-update-successful/'firmware-update-completed'': The most recent firmware update succeeded
+- 'firmware-update-aborted': The most recent firmware update failed
+- 'firmware-update-completed': The most recent firmware update succeeded
 
 The sub-states for 'firmware-update-processing' can be RECOMMENDED or CONDITIONALLY REQUIRED, so that printers that don't implement some of the substates can leave them out. The aborted/completed naming is Job-inspired.
 
