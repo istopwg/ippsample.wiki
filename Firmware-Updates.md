@@ -224,11 +224,11 @@ Proposed Changes to SYSTEM
 
 For SYSTEM, adopt the terminology/model from FWUPDATE and add (applicable) new "resource-state-reasons" keywords to correspond to the "printer-state-reasons" from FWUPDATE to reflect intermediate/terminating state for the Install-Resource operation, e.g.:
 
+- 'activation': Activation in progress (might be paired with 'restarting')
 - 'activation-failed': Unable to activate new firmware
-- 'activation-in-progress': Activation in progress (might be paired with 'restarting')
+- 'installation': Installing new firmware
 - 'installation-failed': Unable to install new firmware
-- 'installation-in-progress': Installing new firmware
+- 'validation': Validating new firmware
 - 'validation-failed': Unable to validate new firmware
-- 'validation-in-progress': Validating new firmware
 
 Also add a "resource-restart-time (integer(0:MAX))" Resource Status attribute that provides the estimated number of seconds that the Printer/System will be inaccessible when installing/activating the resource.
